@@ -54,4 +54,7 @@
 .sf-barra > span { width: calc(var(--pct, 0) * 1%); height: 100%; border-radius: 6px; background: var(--green); }
 .sf-fila.justo .sf-barra > span { background: var(--amber); }
 .sf-nota { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--text-tenue); text-wrap: pretty; }
+.sf-punto.ingreso { stroke: var(--green-texto); }
+.sf-cobro.ingreso > i { border-color: var(--green-texto); }
+.sf-cobro.ingreso .sf-cobro-monto { color: var(--green-texto); font-weight: 700; }
 }

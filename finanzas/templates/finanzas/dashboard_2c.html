@@ -196,10 +196,18 @@
 
     <section class="i2c-bloque i2c-solo-tel">
       <div class="i2c-cab"><h2>Lo que viene</h2><a href="{% url 'por_pagar' %}" class="i2c-link">Ver todo</a></div>
-      {% if pendientes_sin_pagar %}
+      {% if lo_que_viene %}
       <div class="i2c-linea">
-        {% for i in pendientes_sin_pagar|slice:":5" %}
+        {% for i in lo_que_viene %}
         {% ifchanged i.atrasado %}{% if not i.atrasado and es_mes_actual %}<div class="i2c-linea-hoy"><span>Hoy</span><span class="i2c-linea-eje"><b></b></span><span>{% now "j b" %}</span></div>{% endif %}{% endifchanged %}
+        {% if i.tipo == 'sueldo' %}
+        <a href="{% url 'ingresos' %}" class="i2c-linea-fila sueldo">
+          <span class="i2c-linea-fecha">{{ i.fecha|date:"j b" }}</span>
+          <span class="i2c-linea-eje"><i></i></span>
+          <span class="i2c-linea-txt"><b>{{ i.nombre }}</b><span>{{ i.detalle }}</span></span>
+          <span class="i2c-linea-der"><b>+{{ i.monto|money }}</b></span>
+        </a>
+        {% else %}
         <div class="i2c-linea-fila{% if i.atrasado %} atrasado{% endif %}">
           <span class="i2c-linea-fecha">{{ i.fecha|date:"j b" }}</span>
           <span class="i2c-linea-eje"><i></i></span>
@@ -215,6 +223,7 @@
             </form>
           </span>
         </div>
+        {% endif %}
         {% endfor %}
       </div>
       {% else %}
@@ -238,7 +247,7 @@
         </span>
         <i class="fas fa-chevron-right" aria-hidden="true"></i>
       </span>
-      <span class="sf-explica">La línea es la plata que te va quedando cada día si sigues gastando como siempre, ya restadas las cuotas y los cobros que conoces. Abajo, cómo terminarías los 3 meses que vienen.</span>
+      <span class="sf-explica">La línea es la plata que te va quedando cada día si sigues gastando como siempre, ya restadas las cuotas y los cobros que conoces{% if sueldo_viene %}, y sumado tu sueldo el día que llega{% endif %}. Abajo, cómo terminarías los 3 meses que vienen.</span>
       <svg class="sf-linea" viewBox="0 0 320 64" aria-hidden="true" data-sf-chica></svg>
       <span class="sf-meses" data-sf-meses></span>
     </button>

@@ -18,6 +18,26 @@ def _corto(fecha):
     return formato_fecha(fecha, 'j b')
 
 
+def _fila(c, simbolo, ingreso):
+    monto = money(c['monto'], simbolo)
+    return {'dia': _corto(c['fecha']), 'nombre': c['nombre'], 'monto': f'+{monto}' if ingreso else monto,
+            'ingreso': ingreso}
+
+
+def _cobros(dias, simbolo):
+    filas = []
+    for d in dias:
+        filas += [_fila(c, simbolo, True) for c in d['ingresos']]
+        filas += [_fila(c, simbolo, False) for c in d['cobros']]
+    cupo = MAX_COBROS - sum(1 for fila in filas if fila['ingreso'])
+    salida = []
+    for fila in filas:
+        if fila['ingreso'] or cupo > 0:
+            salida.append(fila)
+            cupo -= 0 if fila['ingreso'] else 1
+    return salida, len(filas) - len(salida)
+
+
 @login_required(login_url='/login/')
 @require_GET
 def proyeccion_inicio(request):
@@ -29,10 +49,14 @@ def proyeccion_inicio(request):
         return JsonResponse({'ok': False})
 
     primero = p['dias'][0]
-    inicio = a_decimal(primero['saldo']) + sum((a_decimal(c['monto']) for c in primero['cobros']), a_decimal(0))
+    inicio = (a_decimal(primero['saldo'])
+              + sum((a_decimal(c['monto']) for c in primero['cobros']), a_decimal(0))
+              - sum((a_decimal(c['monto']) for c in primero['ingresos']), a_decimal(0)))
     fin = a_decimal(p['dias'][-1]['saldo'])
-    cobros = [{'dia': _corto(c['fecha']), 'nombre': c['nombre'], 'monto': money(c['monto'], simbolo)}
-              for d in p['dias'] for c in d['cobros']]
+    cobros, ocultos = _cobros(p['dias'], simbolo)
+    sueldo = p['sueldo']
+    if sueldo:
+        sueldo = {'dia': _corto(sueldo['dia']), 'monto': money(sueldo['monto'], simbolo)}
 
     meses = []
     for m in p['meses']:
@@ -49,12 +73,14 @@ def proyeccion_inicio(request):
     return JsonResponse({
         'ok': True,
         'inicio': _entero(inicio),
-        'dias': [{'s': _entero(d['saldo']), 'cobro': bool(d['cobros'])} for d in p['dias']],
+        'dias': [{'s': _entero(d['saldo']), 'cobro': bool(d['cobros']), 'ingreso': bool(d['ingresos'])}
+                 for d in p['dias']],
         'ultimo': _corto(p['dias'][-1]['fecha']),
         'fin': money(fin, simbolo),
         'fin_negativo': fin < 0,
-        'cobros': cobros[:MAX_COBROS],
-        'mas_cobros': max(0, len(cobros) - MAX_COBROS),
+        'cobros': cobros,
+        'mas_cobros': ocultos,
+        'sueldo': sueldo,
         'meses': meses,
         'pocos_datos': p['base']['meses_base'] < 2,
     })

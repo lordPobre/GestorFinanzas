@@ -332,4 +332,9 @@ html.f2c .i2c-top-izq .f2c-logo { width: 34px; height: 34px; }
   .i2c .sf-tarjeta .sf-linea { max-width: 560px; }
   .i2c-cuotas { column-gap: 28px; grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); }
 }
+
+a.i2c-linea-fila, a.i2c-linea-fila:hover { color: #1E1A15; text-decoration: none; }
+.i2c-linea-fila.sueldo .i2c-linea-eje i { background: #F2EAD3; border-color: #C98A1B; }
+.i2c-linea-fila.sueldo .i2c-linea-txt span { color: #7A5A12; font-weight: 700; }
+.i2c-linea-fila.sueldo .i2c-linea-der b { color: #0D6E55; }
 }

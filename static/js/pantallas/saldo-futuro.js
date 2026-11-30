@@ -33,7 +33,7 @@
     if (min < 0) svg.appendChild(trazo('line', { class: 'sf-cero', x1: 0, x2: ancho, y1: y(0), y2: y(0) }));
     svg.appendChild(trazo('path', { class: 'sf-trazo', d: linea }));
     d.dias.forEach((dia, i) => {
-      if (dia.cobro) svg.appendChild(trazo('circle', { class: 'sf-punto', cx: x(i), cy: y(dia.s), r: alto > 80 ? 4.5 : 3.5 }));
+      if (dia.cobro || dia.ingreso) svg.appendChild(trazo('circle', { class: dia.ingreso ? 'sf-punto ingreso' : 'sf-punto', cx: x(i), cy: y(dia.s), r: alto > 80 ? 4.5 : 3.5 }));
     });
     svg.appendChild(trazo('circle', { class: 'sf-punta', cx: 0, cy: y(d.inicio), r: alto > 80 ? 5 : 4 }));
     svg.appendChild(trazo('circle', { class: 'sf-punta', cx: n === 1 ? ancho : x(n - 1), cy: y(saldos[n - 1]), r: alto > 80 ? 5 : 4 }));
@@ -62,7 +62,7 @@
     cobros.textContent = '';
     if (!d.cobros.length) cobros.appendChild(el('span', 'sf-vacio', 'No te quedan cobros este mes.'));
     d.cobros.forEach((c) => {
-      const fila = el('div', 'sf-cobro');
+      const fila = el('div', c.ingreso ? 'sf-cobro ingreso' : 'sf-cobro');
       fila.appendChild(el('i'));
       fila.appendChild(el('span', 'sf-cobro-dia', c.dia));
       fila.appendChild(el('span', 'sf-cobro-nombre', c.nombre));
@@ -88,9 +88,12 @@
       lista.appendChild(fila);
     });
 
-    document.querySelector('[data-sf-nota]').textContent = d.pocos_datos
+    const nota = d.pocos_datos
       ? 'Con menos de 2 meses de historia, los meses que vienen son una estimación gruesa. Suma las cuotas, suscripciones y préstamos que ya conoces.'
       : 'Los meses que vienen usan tu mes típico de los últimos meses, más las cuotas, suscripciones y préstamos que ya conoces.';
+    document.querySelector('[data-sf-nota]').textContent = d.sueldo
+      ? `Tu sueldo de ${d.sueldo.monto} está por recibir: la línea lo suma el ${d.sueldo.dia} y tu cifra del mes, cuando llegue. ${nota}`
+      : nota;
   }
 
   function pintar(d) {

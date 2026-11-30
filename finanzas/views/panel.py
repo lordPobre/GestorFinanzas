@@ -16,6 +16,7 @@ from ..models import Deuda, GastoPendiente, MetaAhorro, Presupuesto, Transaccion
 from ..servicios.cuotas import proyecciones_deuda_activas
 from ..servicios.esfera import estado_esfera
 from ..servicios.esfera_bienvenida import bienvenida_esfera
+from ..servicios.ingreso_fijo import por_recibir
 from ..servicios.inicio_2c import datos_inicio_2c
 from ..servicios.mes import MESES_LARGOS, nombre_mes_es, resumen_mes, salud_financiera
 from ..servicios.panel import insights_panel, primeros_pasos, serie_seis_meses
@@ -246,5 +247,6 @@ def dashboard(request):
     context['politica_vigente'] = legal.VIGENTE_DESDE
     context['politica_cambios'] = legal.CAMBIOS
     context['mostrar_encuesta'] = encuesta_mod.debe_mostrar(request)
-    context.update(datos_inicio_2c(request.user, r, plata, proyecciones_deuda, pagos_mes))
+    sueldo = por_recibir(request.user, hoy) if (year, month) == (hoy.year, hoy.month) else None
+    context.update(datos_inicio_2c(request.user, r, plata, proyecciones_deuda, pagos_mes, sueldo))
     return render(request, 'finanzas/dashboard_2c.html', context)

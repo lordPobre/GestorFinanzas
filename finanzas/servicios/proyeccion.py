@@ -8,6 +8,7 @@ from .. import fechas
 from ..dinero import a_decimal, suma
 from ..models import Deuda, Prestamo, Suscripcion
 from ..plan import mes_tipico
+from .ingreso_fijo import por_recibir
 from .mes import nombre_mes_es, resumen_mes
 from .pendientes import pendientes_del_mes
 
@@ -41,7 +42,7 @@ def _cuotas_compra(compra, hoy):
     return salida
 
 
-def _dias_del_mes(usuario, hoy, disponible, deudas, extra):
+def _dias_del_mes(usuario, hoy, disponible, deudas, extra, sueldo):
     _, ultimo = calendar.monthrange(hoy.year, hoy.month)
     cobros = {}
     for i in pendientes_del_mes(usuario, hoy.year, hoy.month, deudas):
@@ -52,12 +53,16 @@ def _dias_del_mes(usuario, hoy, disponible, deudas, extra):
     saldo = disponible + suma(c['monto'] for lista in cobros.values() for c in lista)
     if extra:
         cobros.setdefault(hoy, []).append(extra)
+    entradas = {}
+    if sueldo:
+        entradas[sueldo['dia']] = [_cobro(sueldo['dia'], sueldo['nombre'], sueldo['monto'], 'sueldo')]
     dias = []
     for n in range(hoy.day, ultimo + 1):
         f = date(hoy.year, hoy.month, n)
         del_dia = cobros.get(f, [])
-        saldo -= suma(c['monto'] for c in del_dia)
-        dias.append({'fecha': f, 'saldo': saldo, 'cobros': del_dia})
+        llega = entradas.get(f, [])
+        saldo += suma(c['monto'] for c in llega) - suma(c['monto'] for c in del_dia)
+        dias.append({'fecha': f, 'saldo': saldo, 'cobros': del_dia, 'ingresos': llega})
     return dias
 
 
@@ -114,14 +119,17 @@ def proyeccion(usuario, meses=MESES_ADELANTE, compra=None, hoy=None):
     debo = _prestamos_futuros(prestamos, hoy, futuros)
 
     compra_hoy = cobros_compra.get(_periodo(hoy))
-    dias = _dias_del_mes(usuario, hoy, r['disponible'], deudas, compra_hoy)
+    sueldo = por_recibir(usuario, hoy)
+    espera = sueldo['monto'] if sueldo else CERO
+    dias = _dias_del_mes(usuario, hoy, r['disponible'], deudas, compra_hoy, sueldo)
     lista = [{
         'periodo': _periodo(hoy),
         'etiqueta': nombre_mes_es(hoy.year, hoy.month, capitalizado=False),
         'actual': True,
-        'ingreso': r['ingresos'],
+        'ingreso': r['ingresos'] + espera,
+        'por_recibir': espera,
         'cobros': [c for d in dias for c in d['cobros']],
-        'libre': r['disponible'] - (compra_hoy['monto'] if compra_hoy else CERO),
+        'libre': r['disponible'] + espera - (compra_hoy['monto'] if compra_hoy else CERO),
     }]
     for f in futuros:
         p = _periodo(f)
@@ -147,5 +155,6 @@ def proyeccion(usuario, meses=MESES_ADELANTE, compra=None, hoy=None):
         'dias': dias,
         'dia_mas_justo': min(dias, key=lambda d: d['saldo'])['fecha'] if dias else None,
         'alcanza': all(m['libre'] >= 0 for m in lista),
+        'sueldo': sueldo,
         'base': {'ingreso': ingreso, 'gasto_variable': variable, 'meses_base': tipico['meses_base']},
     }

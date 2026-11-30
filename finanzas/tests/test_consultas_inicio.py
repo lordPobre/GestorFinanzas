@@ -23,7 +23,7 @@ from ..models import Deuda, PagoCuota, Transaccion
 MEDIR = os.environ.get('MEDIR_INICIO') == '1'
 TABLA = re.compile(r'FROM "(\w+)"')
 RAIZ = str(Path(settings.BASE_DIR).resolve())
-TOPE_INICIO = 58
+TOPE_INICIO = 59
 
 
 def tablas(consultas):

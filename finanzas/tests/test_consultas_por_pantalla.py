@@ -11,7 +11,7 @@ from django.urls import reverse
 from ..models import Deuda, Persona, Prestamo, Suscripcion, Transaccion
 
 TOPES = {
-    'dashboard': 40,
+    'dashboard': 41,
     'estadisticas': 60,
     'perfil': 35,
     'categorias': 32,

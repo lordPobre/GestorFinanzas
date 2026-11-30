@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction as db_transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 
 from ..models import IngresoFijo, IngresoMes, Transaccion
 from ..models.ingresos import nombre_periodo, periodo_de, sumar_meses
@@ -395,3 +395,21 @@ def recibir_por_cartola(usuario, info, monto, fecha, descripcion, categoria, con
     fila.transaccion = tx
     fila.save()
     return fila
+
+
+def por_recibir(usuario, hoy):
+    actual = periodo_de(hoy)
+    ingreso = (IngresoFijo.objects.filter(usuario=usuario, inicio__lte=actual)
+               .prefetch_related(Prefetch('meses', queryset=IngresoMes.objects.filter(periodo=actual)))
+               .first())
+    if ingreso is None:
+        return None
+    fila = next(iter(ingreso.meses.all()), None)
+    if _llego(fila):
+        return None
+    esperado = esperado_de(ingreso, fila)
+    if esperado <= 0 or _existente(ingreso, actual, esperado) is not None:
+        return None
+    fecha = ingreso.fecha_pago(actual)
+    return {'periodo': actual, 'fecha': fecha, 'dia': max(fecha, hoy), 'tarde': fecha < hoy,
+            'monto': esperado, 'nombre': ingreso.descripcion}

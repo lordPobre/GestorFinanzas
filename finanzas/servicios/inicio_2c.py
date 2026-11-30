@@ -3,7 +3,26 @@ from .cuotas import serie_cuotas
 from .vida_2c import categorias_y_dias
 
 
-def datos_inicio_2c(usuario, r, plata, proyecciones_deuda, pagos=None):
+def _lo_que_viene(pagos, sueldo, plata):
+    lista = [i for i in pagos if not i['pagado']][:5]
+    if sueldo:
+        tarde = sueldo['tarde']
+        detalle = 'márcalo cuando llegue' if tarde else 'suma a tu cifra cuando llegue'
+        fila = {
+            'tipo': 'sueldo',
+            'nombre': f'Sueldo · {"debía llegar" if tarde else "llega"} el {sueldo["fecha"].day}',
+            'detalle': f'Por recibir · {detalle}',
+            'monto': plata(sueldo['monto']),
+            'fecha': sueldo['dia'],
+            'atrasado': False,
+        }
+        donde = next((n for n, i in enumerate(lista) if not i['atrasado'] and i['fecha'] > sueldo['dia']),
+                     len(lista))
+        lista.insert(donde, fila)
+    return lista
+
+
+def datos_inicio_2c(usuario, r, plata, proyecciones_deuda, pagos=None, sueldo=None):
     cifra = [
         {'etiqueta': 'Entró', 'signo': '+', 'monto': plata(r['ingresos']), 'tono': 'verde'},
         {'etiqueta': 'Gastos', 'signo': '−', 'monto': plata(r['gastos']), 'tono': ''},
@@ -32,4 +51,6 @@ def datos_inicio_2c(usuario, r, plata, proyecciones_deuda, pagos=None):
         'cuotas_6_meses': serie,
         'termina_todo': proyecciones_deuda[-1]['mes_fin'] if proyecciones_deuda else None,
         'ultimo_dia': r['ultimo_dia'],
+        'lo_que_viene': _lo_que_viene(pagos or [], sueldo, plata),
+        'sueldo_viene': sueldo,
     }
