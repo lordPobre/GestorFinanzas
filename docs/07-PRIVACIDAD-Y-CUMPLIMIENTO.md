@@ -94,7 +94,7 @@ Todos los proveedores están fuera de Chile. Cada transferencia se declara en la
 | Anthropic | Agregados del análisis y montos del plan, texto del chat, cartolas que no lee el lector propio (con los datos tapados salvo en fotos y escaneos), preguntas a la esfera con sus cifras, pares de repetidos dudosos y frases de Telegram o de la clave personal que el servidor no entiende | EE. UU. | DPA en los Commercial Terms |
 | Google | Identidad, solo al entrar con Google | EE. UU. | Términos del servicio de identidad |
 | Servicio de avisos del navegador (Google, Mozilla, Apple o Microsoft, según el aparato) | El recordatorio cifrado, que no puede leer. Ve la dirección del aparato y la hora del envío | EE. UU. | Lo elige el navegador de la persona. No hay contrato con Fintora |
-| ElevenLabs | Texto que la esfera lee en voz alta (montos, en Me deben los nombres de las personas y lo que deben, el nombre del saludo y las respuestas a las preguntas), grabaciones de las preguntas con la voz y audios del bot de Telegram. Solo con el análisis con IA activado | EE. UU. | Por documentar (ver pendientes) |
+| ElevenLabs | Texto que la esfera lee en voz alta (montos, en Me deben los nombres de las personas y lo que deben, el nombre del saludo y las respuestas a las preguntas), grabaciones de las preguntas con la voz y audios del bot de Telegram. Solo con el análisis con IA activado | EE. UU. | DPA guardado el 2026-11-24 en `legal/dpa/` |
 | Telegram (si se conecta el bot) | Los mensajes y audios que la persona le manda al bot y sus respuestas | Internacional | Términos de la plataforma de bots. Sin DPA: lo elige la persona al conectarlo |
 | Sentry (si está activo) | Errores de la aplicación, sin datos personales (`send_default_pii=False`) | EE. UU. | Por documentar |
 | Plausible (si está activo) | Visitas a las páginas públicas, sin cookies | UE | Términos del servicio |
@@ -128,10 +128,9 @@ Ver [10 · Operación](10-OPERACION.md#incidentes-de-seguridad) y `docs/BRECHAS.
 
 ## Pendientes de cumplimiento
 
-C1, C2 y C3 se resolvieron en la entrega de arreglos (ver [13 · Deuda técnica](13-DEUDA-TECNICA-Y-HOJA-DE-RUTA.md)). C7 se resolvió en el lote 88: como el lote 86 había sumado los recordatorios a la 1.5 ya publicada, la política pasó a 1.6, y quien aceptó la 1.5 tiene que aceptar de nuevo. Quedan abiertos:
+C1, C2 y C3 se resolvieron en la entrega de arreglos (ver [13 · Deuda técnica](13-DEUDA-TECNICA-Y-HOJA-DE-RUTA.md)). C7 se resolvió en el lote 88: como el lote 86 había sumado los recordatorios a la 1.5 ya publicada, la política pasó a 1.6, y quien aceptó la 1.5 tiene que aceptar de nuevo. C5 se resolvió el 24 de noviembre de 2026: el DPA de ElevenLabs quedó guardado en `legal/dpa/`. Quedan abiertos:
 
 - **C4. Aviso de la política vigente.** Revisar en `politica_avisada` que las cuentas activas recibieron el aviso de la 1.10. Si falta alguna, correr `avisar_politica`, que manda solo a las que faltan.
-- **C5. Acuerdo con ElevenLabs.** Revisar y descargar su DPA y guardarlo en `legal/dpa/`. El plan gratuito no permite uso comercial: en producción hace falta un plan de pago.
 - **C6. Acuerdos de Sentry y de los proveedores de medición**, si se activan.
 - **C8. Plazo del registro sin confirmar.** El lote 90 guarda hasta 48 horas lo que se escribe al registrarse, antes de que exista la cuenta. Sumarlo a la tabla de plazos de `/privacidad/` en la próxima versión de la política, junto con su aviso.
 - **C9. Lector propio antes que la IA (lote 282).** `/privacidad/` dice que la cartola se le pide a Anthropic. Desde el lote 282, si el banco tiene lector propio y la lectura cuadra, no sale del servidor. Es menos de lo que la política declara, así que no obliga a una versión nueva. Ajustar el texto en la próxima.
