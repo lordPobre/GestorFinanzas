@@ -34,10 +34,15 @@ etiquetado se comporta como el real, y ese error es peor que el inverso.
 
 ## Montarlo en Railway
 
-1. **Servicio nuevo** en el mismo proyecto, apuntando a la misma rama o a una
-   rama `staging`.
-2. **Postgres propio** en ese servicio. Railway da la `DATABASE_URL`; no
-   copiar la de producción ni «solo para esta prueba».
+1. **Entorno `staging`** en el mismo proyecto, vacío
+   (`railway environment new staging`), y `railway config apply` con ese
+   entorno elegido. `.railway/railway.ts` crea ahí web, Cola, Postgres y el
+   servicio `simulacro`, desde la rama `staging`, sin dominios propios ni
+   tareas programadas. Para mandar algo a staging:
+   `git push origin HEAD:staging`.
+2. **Postgres propio**: el del entorno. En web, Cola y simulacro,
+   `DATABASE_URL=${{Postgres.DATABASE_URL}}`; no copiar la de producción ni
+   «solo para esta prueba».
 3. **Variables**: las mismas de producción salvo estas.
 
    ```

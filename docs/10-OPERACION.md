@@ -4,18 +4,23 @@ Lo que hay que hacer para que el servicio siga funcionando: tareas programadas, 
 
 ## Servicios en Railway
 
-| Servicio | Config | Qué corre | Cuándo (UTC) | Hora en Chile |
-| --- | --- | --- | --- | --- |
-| web | `railway.json` | gunicorn | Siempre | |
-| Postgres | Base gestionada | PostgreSQL 18 | Siempre | |
-| avisos | `railway/avisos.json` | `python manage.py avisar_pagos` | `0 13 * * *` | 9–10 AM |
-| inactivas | `railway/inactivas.json` | `python manage.py limpiar_inactivas` | `0 12 * * *` | 8–9 AM |
-| respaldo | `railway/respaldo.json` | `python manage.py respaldar_postgres` | `0 7 * * *` | 3–4 AM |
-| avatares | `railway/avatares.json` | `python manage.py limpiar_avatares_huerfanos` | `0 4 * * 0` | Domingos de madrugada |
-| limpieza | `railway/limpieza.json` | `python manage.py limpieza_diaria` | `30 6 * * *` | 2:30–3:30 AM |
-| recordatorios | `railway/recordatorios.json` | `python manage.py enviar_recordatorios` | `0 12 * * *` | 8–9 AM |
+Todo se declara en `.railway/railway.ts`. Los cambios entran por PR: `railway-config.yml` corre `plan` en el PR y `apply` al fusionarlo, sobre producción. Staging se aplica a mano (`railway environment staging` y `railway config apply`). Desde el lote 288 no queda ningún `railway.json`.
 
-Cada tarea es un servicio aparte del mismo repositorio, que arranca, corre y termina (`restartPolicyType: NEVER`). En *Settings → Config-as-code → Railway Config File* se apunta a su archivo. Sin eso, el servicio toma `railway.json` y arranca un servidor web.
+| Servicio | Entorno | Qué corre | Cuándo (UTC) | Hora en Chile |
+| --- | --- | --- | --- | --- |
+| web | los dos | gunicorn | Siempre | |
+| Cola | los dos | `python manage.py qcluster` | Siempre | |
+| Postgres | los dos | PostgreSQL 18, una base por entorno | Siempre | |
+| respaldo | producción | `python manage.py respaldar_postgres` | `0 7 * * *` | 3–4 AM |
+| Recordatorios | producción | `python manage.py enviar_recordatorios --hilos 8 --a-las 9` | `0 * * * *` | Cada hora, envía a las 9 |
+| avisar_pagos | producción | `python manage.py avisar_pagos` | `0 13 * * *` | 9–10 AM |
+| limpieza_audios | producción | `python manage.py limpiar_audios` | `0 * * * *` | Cada hora |
+| limpiar_avatares | producción | `python manage.py limpiar_avatares_huerfanos` | `0 4 * * 0` | Domingos de madrugada |
+| limpiar_inactividad | producción | `python manage.py limpiar_inactivas` | `0 12 * * *` | 8–9 AM |
+| servicio_limpieza | producción | `python manage.py limpieza_diaria` | `30 6 * * *` | 2:30–3:30 AM |
+| simulacro | staging | `python manage.py simulacro_respaldo --solo-primer-lunes` | `0 12 * * 1` | Primer lunes, 8–9 AM |
+
+Cada tarea es un servicio aparte del mismo repositorio, que arranca, corre y termina (`restartPolicyType: NEVER`). En staging corren web, Cola y el simulacro, desde la rama `staging`, sin dominios propios ni las tareas de producción. Ver `docs/STAGING.md`.
 
 ## Tareas programadas
 
@@ -105,7 +110,7 @@ Nunca directo sobre producción:
 
 ### Simulacro mensual
 
-El primer lunes de cada mes: descargar la última copia, verificar el hash, restaurarla en una base vacía, comparar la cantidad de usuarios y de movimientos con producción, borrar todo y anotar el resultado en la tabla de `docs/RESPALDOS.md`. El último fue el 24 de septiembre de 2026 y coincidió con producción.
+El primer lunes de cada mes lo hace el servicio `simulacro` de staging con `simulacro_respaldo`: descarga la última copia, verifica el hash, la restaura en una base temporal del Postgres de staging, compara la cantidad de usuarios y de movimientos con la que anotó `respaldar_postgres` al copiar, borra la base temporal y deja en el log la fila para la tabla de `docs/RESPALDOS.md`. Si algo no calza, la corrida queda en rojo. El último a mano fue el 24 de septiembre de 2026 y coincidió con producción.
 
 ## Monitoreo
 
@@ -130,7 +135,7 @@ El primer lunes de cada mes: descargar la última copia, verificar el hash, rest
 ## Correo
 
 - Proveedor: Resend, con dominio `perseustechnology.dev` verificado y SPF, DKIM y DMARC en `PASS`.
-- DMARC está en `p=none` con informes a `soporte@`. **Pendiente entre el 9 y el 23 de octubre de 2026:** revisar los informes, confirmar el DKIM de Zoho y pasar a `p=quarantine`.
+- DMARC con informes a `soporte@`. Pasa de `p=none` a `p=quarantine` en el lote 288 (19e), después de revisar los informes y confirmar el DKIM de Zoho. Si después de eso llegan informes con correos propios rechazados, volver a `p=none` y revisar SPF y DKIM.
 - En *staging* no sale ningún correo salvo que `CORREO_EN_STAGING=1`: el cuerpo se escribe en el log.
 
 ## Mantenimiento periódico

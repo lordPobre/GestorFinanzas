@@ -33,7 +33,7 @@ Hay dos líneas de respaldo:
 | `SECRET_KEY` | La misma del servicio web |
 | `PG_MAJOR` | Opcional. Versión de tu Postgres; por defecto `18` |
 
-Railway Config File: `/railway/respaldo.json`. Ya trae el comando y el horario
+`.railway/railway.ts` ya trae el comando y el horario
 (`0 7 * * *`, 3 o 4 de la mañana en Chile).
 
 Este servicio no se construye con Nixpacks sino con
@@ -59,7 +59,8 @@ con el valor de `PG_MAJOR` que corresponde.
 2. `pg_restore --list` sobre el archivo: si no se puede leer, o le faltan
    `auth_user`, `finanzas_transaccion` o `finanzas_userprofile`, falla y no
    sube nada.
-3. Calcula el SHA-256 y lo guarda como metadato del objeto.
+3. Calcula el SHA-256 y lo guarda como metadato del objeto, junto con la
+   cantidad de usuarios y de movimientos (`usuarios` y `movimientos`).
 4. Sube a `postgres/fintora-AAAAMMDD-HHMMSS.dump` y borra las copias que pasen
    de 30.
 
@@ -93,7 +94,31 @@ pg_restore --no-owner --no-privileges --dbname "$URL_DESTINO" fintora-AAAAMMDD-H
 
 ## Simulacro mensual
 
-Una vez al mes, el primer lunes:
+Una vez al mes, el primer lunes. Lo hace solo el servicio `simulacro` de
+staging (`manage.py simulacro_respaldo --solo-primer-lunes`, los lunes a las
+12:00 UTC):
+
+1. Baja la copia más reciente de `postgres/` y revisa su SHA-256.
+2. Crea una base temporal `simulacro_AAAAMMDD_HHMMSS` en el Postgres de staging
+   y la restaura ahí con `pg_restore --no-owner --no-privileges`.
+3. Cuenta usuarios y movimientos y los compara con los que anotó la copia.
+4. Borra la base temporal, aunque algo falle, y escribe en el log la fila para
+   la tabla de abajo.
+
+Si no calza, termina con error y la corrida queda en rojo. Las copias
+anteriores al lote 288 no traen los conteos: la fila lo dice y hay que
+compararlos con producción a mano. Para correrlo otro día: en el servicio
+`simulacro`, la variable `SIMULACRO_FORZAR=1`, «Run now» en el panel y
+después borrar la variable. Necesita `pg_restore` y `psql` 18, que trae
+`railway/Dockerfile.respaldo`.
+
+Variables del servicio `simulacro`: `ENTORNO=staging`, `SECRET_KEY` de
+staging, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `R2_ENDPOINT_URL`,
+`R2_BUCKET_RESPALDOS` y un token de R2 **solo de lectura** sobre ese bucket
+en `R2_RESPALDOS_ACCESS_KEY_ID` y `R2_RESPALDOS_SECRET_ACCESS_KEY`. Los datos
+restaurados existen solo mientras dura la corrida.
+
+A mano, si hace falta:
 
 - [ ] Descargar la copia más reciente del bucket.
 - [ ] Comprobar su SHA-256 contra el metadato del objeto.

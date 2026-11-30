@@ -32,6 +32,7 @@ select = [
 "finanzas/telegram.py" = ["S310"]
 "finanzas/servicios/indicadores.py" = ["S310"]
 "finanzas/management/commands/respaldar_postgres.py" = ["S603"]
+"finanzas/management/commands/simulacro_respaldo.py" = ["S603"]
 "finanzas/tests/*.py" = ["F841", "S101", "S105", "S106", "S108", "B018"]
 
 [tool.coverage.run]

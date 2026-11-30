@@ -138,3 +138,13 @@ class SueldoPorRecibirTests(TestCase):
         sin = contar()
         self._sueldo()
         self.assertLessEqual(contar(), sin + 2)
+
+    def test_el_aviso_dice_cuando_llega_el_sueldo(self):
+        self._sueldo()
+        r = self._inicio()
+        self.assertContains(r, 'Tu sueldo llega el 30')
+        self.assertContains(r, 'Ver en Ingresos')
+        self.assertNotContains(r, 'Falta tu ingreso de')
+
+    def test_sin_sueldo_fijo_sigue_el_aviso_de_siempre(self):
+        self.assertContains(self._inicio(), 'Falta tu ingreso de')
