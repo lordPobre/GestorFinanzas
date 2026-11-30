@@ -12,6 +12,10 @@ from django.utils import timezone
 PREFIJO = 'postgres/'
 TABLAS_OBLIGATORIAS = ('auth_user', 'finanzas_transaccion', 'finanzas_userprofile')
 TABLAS_SIN_DATOS = ('django_session', 'cache_finapp', 'finanzas_contador', 'django_q_ormq', 'django_q_task')
+CONTEOS = (
+    ('usuarios', 'SELECT count(*) FROM auth_user'),
+    ('movimientos', 'SELECT count(*) FROM finanzas_transaccion'),
+)
 
 
 class Command(BaseCommand):
@@ -42,6 +46,7 @@ class Command(BaseCommand):
 
         with tempfile.TemporaryDirectory() as carpeta:
             ruta = Path(carpeta) / nombre
+            conteos = self._conteos()
             self._volcar(pg_dump, entorno, ruta)
             tablas = self._verificar(pg_restore, ruta)
             tamano = ruta.stat().st_size
@@ -64,7 +69,7 @@ class Command(BaseCommand):
             clave = PREFIJO + nombre
             cliente.upload_file(str(ruta), bucket, clave, ExtraArgs={
                 'ContentType': 'application/octet-stream',
-                'Metadata': {'sha256': huella, 'tablas': str(tablas)},
+                'Metadata': {'sha256': huella, 'tablas': str(tablas), **conteos},
             })
             self.stdout.write(self.style.SUCCESS(f'Subida a r2://{bucket}/{clave}'))
             borradas = self._rotar(cliente, bucket, opciones['conservar'])
@@ -84,8 +89,17 @@ class Command(BaseCommand):
         if cliente < servidor:
             raise CommandError(
                 f'pg_dump {cliente} no puede copiar un servidor {servidor}. En el servicio del '
-                f'respaldo usa /railway/respaldo.json y la variable PG_MAJOR={servidor}. '
+                f'respaldo define la variable PG_MAJOR={servidor} y redespliega. '
                 'Ver docs/RESPALDOS.md.')
+
+    def _conteos(self):
+        from django.db import connection
+        salida = {}
+        with connection.cursor() as cur:
+            for clave, sql in CONTEOS:
+                cur.execute(sql)
+                salida[clave] = str(cur.fetchone()[0])
+        return salida
 
     def _entorno(self, base):
         entorno = os.environ.copy()
