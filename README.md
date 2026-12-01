@@ -72,8 +72,8 @@ python manage.py check --deploy
 ruff check .
 ```
 
-Las tres cosas corren automáticamente en cada push a `main` y en cada pull
-request (`.github/workflows/ci.yml`). Un push que rompa las pruebas queda
+Las tres cosas corren automáticamente en cada push a `main` y a `staging`, y en
+cada pull request (`.github/workflows/ci.yml`). Un push que rompa las pruebas queda
 marcado en rojo.
 
 ## Dependencias
@@ -93,18 +93,20 @@ Sube los `.in` y los `.txt` en el mismo commit.
 
 ## Desplegar
 
-Railway, desde `main`. `railway.json` define el build
-(`collectstatic`), el `preDeploy` (`migrate`), el arranque con gunicorn y la
-comprobación de vida en `/salud/`.
-
-Después del primer despliegue con Postgres, una vez:
-
-```bash
-python manage.py createcachetable
-```
+Railway: producción desde `main` y staging desde `staging`.
+`.railway/railway.ts` declara los servicios de los dos entornos: el build de
+web (`collectstatic`), el `preDeploy` (`createcachetable` y `migrate`), el
+arranque con gunicorn, la comprobación de vida en `/salud/`, la Cola y las
+tareas programadas.
 
 La caché en base de datos es la que hace que los bloqueos por intentos
-fallidos cuenten igual en todos los workers.
+fallidos cuenten igual en todos los workers. Por eso el `preDeploy` crea su
+tabla antes de migrar.
+
+Todo cambio entra por `staging`: se sube ahí, se revisa en el entorno de
+staging y pasa a `main` con el PR que se abre solo. Después de fusionar,
+`staging` se pone al día sola. Detalle en
+[docs/STAGING.md](docs/STAGING.md#ramas-y-pr).
 
 Detalle completo en [docs/09 · Instalación y despliegue](docs/09-INSTALACION-Y-DESPLIEGUE.md).
 
@@ -160,7 +162,12 @@ python manage.py limpiar_inactivas         # avisa y borra cuentas abandonadas
 python manage.py respaldar_postgres        # copia de seguridad a R2
 python manage.py limpiar_avatares_huerfanos
 python manage.py limpieza_diaria           # sesiones y contadores vencidos
+python manage.py enviar_recordatorios      # avisos en el teléfono
+python manage.py limpiar_audios            # audios de la esfera vencidos
 ```
+
+Los horarios están en `.railway/railway.ts` y en
+[docs/10 · Operación](docs/10-OPERACION.md#servicios-en-railway).
 
 `limpiar_inactivas` corre a diario y no hace nada la mayoría de los días:
 avisa a los 12 meses sin uso y borra 30 días después de ese aviso. Con

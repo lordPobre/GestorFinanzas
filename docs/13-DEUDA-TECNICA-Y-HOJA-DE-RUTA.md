@@ -1,6 +1,6 @@
 # 13 · Deuda técnica y hoja de ruta
 
-Lo que queda por mejorar y lo que se resolvió: la entrega de arreglos del 28 de septiembre de 2026 y la auditoría de seguridad de octubre (lotes 77 a 80). Actualizado el 6 de octubre de 2026 con los lotes hasta el 90.
+Lo que queda por mejorar y lo que se resolvió: la entrega de arreglos del 28 de septiembre de 2026 y la auditoría de seguridad de octubre (lotes 77 a 80). Actualizado el 30 de noviembre de 2026 con los lotes hasta el 291. El paso a paso de lo que viene está en `RUTA.md`.
 
 ## Resuelto en la entrega de arreglos
 
@@ -23,7 +23,7 @@ Lo que queda por mejorar y lo que se resolvió: la entrega de arreglos del 28 de
 | C2 | `legal.VERSION` seguía en 1.2 | 1.3, vigente desde el 8 de octubre de 2026. Se despliega el 1 de octubre con el correo de aviso |
 | C3 | El registro de tratamientos no tenía el chat ni el formulario | Agregados en la entrega de documentación |
 | I1 | El manifiesto pedía íconos de 192 y 512 px que no existían. Los demás archivos que se daban por faltantes sí estaban en `main` | Íconos agregados en `static/img/` |
-| I2 | Faltaban las configuraciones de las tareas programadas de Railway | `railway/avisos.json`, `inactivas.json` y `avatares.json` |
+| I2 | Faltaban las configuraciones de las tareas programadas de Railway | `railway/avisos.json`, `inactivas.json` y `avatares.json`. Desde el lote 288, en `.railway/railway.ts` |
 | I3 | Restos del nombre anterior | CI y respaldos de Postgres con `fintora`. Siguen a propósito `cache_finapp`, el prefijo `finapp-` de SQLite y del *service worker* y las claves de `localStorage` (ver [12 · Decisiones](12-DECISIONES.md)) |
 | I4 | CI contra Postgres 17 | Postgres 18, igual que producción |
 | D1 | El cobro de una suscripción se encontraba por el texto de su descripción | FK `Transaccion.suscripcion` (`related_name='cobros'`). La migración 0116 vincula los cobros existentes |
@@ -66,33 +66,52 @@ Lo que queda por mejorar y lo que se resolvió: la entrega de arreglos del 28 de
 | D19 | `enviar_recordatorios` mandaba en serie, con hasta 10 segundos de espera por aparato | `--hilos` atiende varias cuentas a la vez, cada una con su conexión a la base. Railway lo corre con `--hilos 8` | 107 |
 | D7 | Las pruebas de JavaScript cubrían solo el aviso al anotar y el *service worker* | 67 pruebas en `pruebas_js/`: el panel para anotar, lo por pagar en el Inicio, el chat de ayuda, el tour y la esfera. Activar los recordatorios queda a mano | 93 y 95 |
 
+## Resuelto en los lotes 106 a 291
+
+| Qué era | Cómo quedó | Lote |
+| --- | --- | --- |
+| D6 · La IA y el correo dentro de la petición | Cola `django-q2` sobre la base, con el servicio `Cola`: correo, análisis, plan y preguntas a la esfera | 183 a 185, 205 |
+| D9 · La cartola dentro de la petición | Se lee en un hilo del proceso web, 2 a la vez, con «Leyendo tu cartola…». Con IA, en partes de 5.000 caracteres en paralelo, y la pantalla espera hasta 5 minutos | 213, 280 |
+| D12 · `finapp.css` y `tema-vidrio.css` decidían por orden de carga | Capas de cascada y, con el 2c, `fintora-2c.css` y una hoja por pantalla en `@layer app`. `finapp.css` y las hojas viejas se borraron | 168, 169, 247, 276 |
+| D16 · La voz dependía del plan gratuito de ElevenLabs | DPA de ElevenLabs en `legal/dpa/` desde el 24 de noviembre, anotado en `docs/07` y en el registro de tratamientos | 287 |
+| Montos con `float` | `Decimal` en el mes, Inicio, la esfera, Estadísticas y el plan, con `redondear()` | 200, 201 |
+| Inicio hacía 97 consultas | Sin cálculos que no se muestran, calendario y movimientos al abrirlos, y un tope con `assertNumQueries` (59 y 41 desde el lote 286) | 192, 194 a 196 |
+| Audios de la esfera en la base | MP3 en R2 con 5 horas de vida y limpieza cada hora | 182 |
+| Navegación, saludo y pendientes repetidos en cada plantilla | `navegacion.py` con `{% menu %}`, el saludo en sus dos pantallas y cada pago una vez | 186 a 188 |
+| Todos los scripts al cargar | Nombres por función, panel Registrar y tour al primer uso, módulos ES | 189 a 191 |
+| Saldo futuro y preguntas a la esfera | `servicios/proyeccion.py` y «Cómo sigue tu plata». La esfera responde por voz o texto con Sonnet y herramientas, 30 preguntas al día | 203 a 206, 208, 211, 212, 214 |
+| Anotar sin abrir la app | API `/api/v1/` con clave personal y bot de Telegram, con «Deshacer» | 217, 218, 223 |
+| Rediseño 2c | Todas las pantallas desde el prototipo en `base_2c.html`. Sin cookie, plantillas ni hojas viejas desde el lote 276 | 236 a 279 |
+| Ley 21.719, vigente el 1 de diciembre | Política 1.10 y tratamientos 20 a 23 en el registro, con Telegram, Anthropic y ElevenLabs | 278, 283, 287 |
+| Ingreso fijo | Sueldo por recibir en Pagos · Ingresos, en Inicio y en «Cómo sigue tu plata», marcado solo por la cartola | 285, 286 |
+| `railway.json` dejaba de leerse el 1 de diciembre | `.railway/railway.ts` con producción y staging, y el simulacro mensual automático | 215, 288 |
+| Los cambios llegaban directo a `main` | `staging` → PR → `main`, con el PR y la puesta al día de `staging` automáticos y `main` protegida | 290 |
+
 ## Pendiente
 
 | # | Qué | Por qué importa |
 | --- | --- | --- |
 | D5 | `resumen_mes` y varias pantallas recorren en Python todas las compras en cuotas y suscripciones del usuario | Correcto y sin consultas por fila, pero crece con el historial. Filtrar en la base las compras que tienen cobro en el mes |
-| D6 | La IA y el correo se llaman dentro de la petición | Si Anthropic o Resend tardan, ocupan uno de los 8 hilos. Con más usuarios, pasarlos a una cola |
-| D8 | `comun.contadores()` corre en casi todas las pantallas: arma el formulario de registro, lista las categorías y calcula `salud_financiera`, que llama a `resumen_mes` del mes en curso | `base.html` dibuja el panel de registro y la salud del mes en todas las pantallas. Partirlo exige cambiar primero la plantilla base: mostrar la salud solo en el inicio y cargar el panel de registro al abrirlo |
-| D9 | La lectura de una cartola ocurre dentro de la petición, con el límite de 60 s de gunicorn | Los topes evitan que se cuelgue, pero una cartola cerca del tope puede cortarse. Pasarla a una cola (`django-q2` sobre Postgres, con un segundo servicio que corra `qcluster`) cuando los registros muestren cortes reales |
-| D11 | La cobertura mínima está en 74 % (lote 94; `views/movimientos.py` ya está al 100 %) | Subirla 5 puntos por lote, empezando por los módulos con menos cobertura en `coverage report` |
-| D12 | `finapp.css` (unos 165 KB) tiene los ajustes de teléfono de varias pantallas agrupados en la sección de la barra inferior, y encima van `tema-vidrio.css` y diez hojas por pantalla | Funciona, pero el orden de carga decide qué regla gana (el lote 70 lo sufrió). Reordenar una sección a la vez, comparando capturas (ver `docs/ESTILOS.md`) |
-| D15 | DNSSEC y la inscripción en HSTS *preload* | DNSSEC se activa en Cloudflare y en Registrar.eu. El *preload* es difícil de revertir: solo cuando todos los subdominios funcionen por HTTPS |
-| D16 | La voz depende del plan de ElevenLabs | El plan gratuito no permite uso comercial ni voces de Voice Library. En producción hace falta un plan de pago, y su DPA (C5 en [07](07-PRIVACIDAD-Y-CUMPLIMIENTO.md#pendientes-de-cumplimiento)) |
+| D8 | La tarjeta de salud de la barra lateral calcula el mes en todas las pantallas | El panel Registrar ya se carga al primer uso (lote 190). Decidir con los avisos de `Respuesta lenta` |
+| D11 | La cobertura mínima está en 74 % | Subirla 5 puntos por lote, empezando por los módulos con menos cobertura en `coverage report` |
+| D15 | DNSSEC y la inscripción en HSTS *preload* | El DNS está en Hostinger, que no firma la zona: DNSSEC solo se retoma si el DNS pasa a Cloudflare. El *preload* es difícil de revertir: solo cuando todos los subdominios funcionen por HTTPS |
 | D17 | `esfera_salud.py` y `esfera.py` calculan el color de Inicio por separado | Hoy usan los mismos tramos. Si uno cambia, el otro tiene que cambiar igual |
-| D18 | En el computador, el aviso abre Fintora pero no trae el botón «Marcar pagada» (propuesta 2c) | Las acciones dentro del aviso dependen del navegador. Hoy hay que entrar a la app para pagar |
-| D20 | Los recordatorios salen a la misma hora para todos (12:00 UTC) | Se corren una hora con el horario de verano y no sirven a quien vive en otro huso |
+| D18 | En el computador, el aviso abre Fintora pero no trae el botón «Marcar pagada» | Las acciones dentro del aviso dependen del navegador. Hoy hay que entrar a la app para pagar |
+| D20 | Los recordatorios salen a la misma hora para todos | Se corren una hora con el horario de verano y no sirven a quien vive en otro huso |
+| D21 | El bot de Telegram solo trae «Deshacer» | Faltan los botones con otras dos categorías para cambiarla ahí mismo (14c en `RUTA.md`) |
+| D22 | Revisión visual del 2c, puntos 4 a 6 | Botones bajo 44 px, letra de 10 y 11 px, texto tenue, foco de teclado, ventanas de 721 a 1000 px y escala de letra y radios |
+| D23 | Doce emisores se leen solo con IA | Sin cartolas reales no hay lector propio. Cuando llegue una, se escribe el suyo (ver `docs/CARTOLAS-COBERTURA.md`) |
+| C8 | Sentry sin DPA | Solo si se activa `SENTRY_DSN`. Antes, guardar su DPA en `legal/dpa/` |
 
 ## Hoja de ruta sugerida
 
-**Antes del 13 de octubre:** correr `avisar_politica` (política 1.6).
+**Ahora:** terminar a mano el lote 290 (permisos de Actions, ruleset de `main` y la primera fusión) y revisar el aviso de la política 1.10.
 
-**Antes del 20 de octubre:** contratar el plan de ElevenLabs y guardar su DPA (C4, C5 y D16), apuntar `railway/limpieza.json` en su servicio, poner `VAPID_PRIVADA`, crear el servicio `recordatorios`.
+**Lunes 7 de diciembre:** primer simulacro automático. Revisar su log en el servicio `simulacro` de staging y anotar la fila en `docs/RESPALDOS.md`.
 
-**Este mes:** DNSSEC (D15).
+**Siguiente:**
 
-**Siguiente trimestre:**
-
-- Lectores propios de Santander, BCI y Scotiabank, y CSV de Tenpo, MACH y Mercado Pago (ver [05 · Cartolas](05-CARTOLAS.md#prioridad)).
-- D5 y D8, con lo que muestren los avisos de `Respuesta lenta` (ver [10](10-OPERACION.md#respuestas-lentas)). Desde el lote 90, `resumen_mes` ya no se repite dentro de una misma petición.
-- D6 y D9, cuando los registros muestren esperas o cortes reales.
+- D21 y D22, uno por lote.
+- D5 y D8, con lo que muestren los avisos de `Respuesta lenta` (ver [10](10-OPERACION.md#respuestas-lentas)).
+- D11, 5 puntos por lote.
 - Programa de rotación de secretos con fecha por secreto (ver [10 · Operación](10-OPERACION.md)).

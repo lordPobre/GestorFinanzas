@@ -76,7 +76,7 @@ Para probar Face ID en local hace falta `localhost` (WebAuthn exige un contexto 
 
 ## Producción en Railway
 
-El servicio web se despliega desde `main` en el plan Hobby (USD 5 al mes de crédito de uso: web y Postgres consumen más o menos eso; conviene fijar un límite y una alerta de gasto en el panel). `railway.json` define:
+El servicio web se despliega desde `main` en el plan Hobby (USD 5 al mes de crédito de uso: web y Postgres consumen más o menos eso; conviene fijar un límite y una alerta de gasto en el panel). El servicio `web` de `.railway/railway.ts` define:
 
 | Fase | Comando |
 | --- | --- |
@@ -88,17 +88,19 @@ El servicio web se despliega desde `main` en el plan Hobby (USD 5 al mes de cré
 
 Si la migración falla, el despliegue se detiene y queda corriendo la versión anterior.
 
+`main` solo cambia al fusionar el PR que viene de `staging` (ver «Ramas y PR» en `docs/STAGING.md`). Al fusionar, Railway despliega producción y, si el PR toca `.railway/`, `railway-config.yml` aplica la configuración nueva.
+
 ### Primera puesta en marcha
 
-1. Crear el proyecto en Railway con un servicio Postgres y otro web desde el repositorio.
+1. Crear el proyecto en Railway y correr `railway config apply`: `.railway/railway.ts` crea web, Cola, Postgres y las tareas programadas desde el repositorio.
 2. En el servicio web, `DATABASE_URL=${{Postgres.DATABASE_URL}}` (red privada, sin costo de egreso), `DB_SSL=0` y el resto de las variables de la tabla. Conviene definir como *Shared Variables* las que usan también los servicios programados (`DATABASE_URL`, correo, `SECRET_KEY`, R2).
 3. Desplegar. `createcachetable` y `migrate` corren solos.
 4. `railway run python manage.py createsuperuser`.
 5. Conectar el dominio propio y ponerlo en `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `DOMINIO_CANONICO` y `WEBAUTHN_RP_ID`. En Cloudflare: TLS 1.2 como mínimo, TLS 1.3 activo y registros CAA para Let's Encrypt.
 6. Activar la verificación en dos pasos en la cuenta de administrador antes de entrar al admin: sin ella, el panel no deja pasar.
 7. En Resend, verificar el dominio del remitente. En Google Cloud, agregar la URI de redirección y poner el nombre “Fintora” en la pantalla de consentimiento.
-8. Crear el servicio de respaldo (ver [10 · Operación](10-OPERACION.md#respaldos)).
-9. Programar las tareas (ver [10 · Operación](10-OPERACION.md#tareas-programadas)).
+8. Poner las variables del servicio `respaldo` (ver [10 · Operación](10-OPERACION.md#respaldos)).
+9. Revisar las variables de las tareas programadas. Los horarios ya vienen en `.railway/railway.ts` (ver [10 · Operación](10-OPERACION.md#servicios-en-railway)).
 10. Verificar:
 
 ```bash
@@ -110,7 +112,7 @@ En producción las cookies se llaman `__Host-sessionid` y `__Host-csrftoken`. El
 
 ### Staging
 
-Es un segundo entorno con su propia base, `ENTORNO=staging` y sin `ANTHROPIC_API_KEY`, para no gastar cuota. Tiene `noindex`, una franja visible y el correo bloqueado. El detalle está en `docs/STAGING.md`, que se conserva como anexo.
+Es un segundo entorno con su propia base, `ENTORNO=staging` y sin `ANTHROPIC_API_KEY`, para no gastar cuota. Tiene `noindex`, una franja visible y el correo bloqueado. Se despliega desde la rama `staging`, por donde pasa todo cambio antes de llegar a `main`. El detalle está en `docs/STAGING.md`, que se conserva como anexo.
 
 ## Dependencias
 
@@ -130,6 +132,7 @@ pip-compile --generate-hashes --allow-unsafe --output-file requirements-dev.txt 
 ## Migraciones
 
 - Toda modificación de un modelo lleva su migración en el mismo commit. El CI lo comprueba con `makemigrations --check`.
+- Toda migración corre primero en staging, al subir a la rama `staging`, y llega a producción con el PR.
 - Las migraciones se aplican antes de levantar la versión nueva. Deben ser compatibles con el código anterior durante unos segundos: primero agregar, después usar y recién en otro despliegue borrar.
 - Una migración destructiva (borrar una columna con datos) necesita un respaldo inmediatamente antes, con `respaldar_postgres --destino` o `--seco` para verificar.
 

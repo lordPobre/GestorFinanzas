@@ -4,7 +4,7 @@ Lo que hay que hacer para que el servicio siga funcionando: tareas programadas, 
 
 ## Servicios en Railway
 
-Todo se declara en `.railway/railway.ts`. Los cambios entran por PR: `railway-config.yml` corre `plan` en el PR y `apply` al fusionarlo, sobre producción. Staging se aplica a mano (`railway environment staging` y `railway config apply`). Desde el lote 288 no queda ningún `railway.json`.
+Todo se declara en `.railway/railway.ts`. Los cambios entran por PR: `railway-config.yml` corre `plan` en el PR y `apply` al fusionarlo, sobre producción. Staging se aplica a mano (`railway environment staging` y `railway config apply`). Desde el lote 288 no queda ningún `railway.json`. El código llega a producción por el PR de `staging` a `main` (ver «Ramas y PR» en `docs/STAGING.md`).
 
 | Servicio | Entorno | Qué corre | Cuándo (UTC) | Hora en Chile |
 | --- | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Nunca directo sobre producción:
 
 ### Simulacro mensual
 
-El primer lunes de cada mes lo hace el servicio `simulacro` de staging con `simulacro_respaldo`: descarga la última copia, verifica el hash, la restaura en una base temporal del Postgres de staging, compara la cantidad de usuarios y de movimientos con la que anotó `respaldar_postgres` al copiar, borra la base temporal y deja en el log la fila para la tabla de `docs/RESPALDOS.md`. Si algo no calza, la corrida queda en rojo. El último a mano fue el 24 de septiembre de 2026 y coincidió con producción.
+El primer lunes de cada mes lo hace el servicio `simulacro` de staging con `simulacro_respaldo`: descarga la última copia, verifica el hash, la restaura en una base temporal del Postgres de staging, compara la cantidad de usuarios y de movimientos con la que anotó `respaldar_postgres` al copiar, borra la base temporal y deja en el log la fila para la tabla de `docs/RESPALDOS.md`. Si algo no calza, la corrida queda en rojo. El primero en staging fue el 30 de noviembre de 2026 (`fintora-20261130-070411.dump`, 13 usuarios y 446 movimientos) y coincidió con producción. El último a mano había sido el 24 de septiembre de 2026.
 
 ## Monitoreo
 

@@ -20,8 +20,8 @@ Hay dos líneas de respaldo:
    niega a usar el mismo bucket de las fotos.
 2. Crea un token de API de R2 con permiso de lectura y escritura **solo sobre
    ese bucket**.
-3. En Railway, crea el servicio `respaldo` con el mismo repositorio (ver
-   `DESPLIEGUE-RAILWAY.md`, sección 7) y estas variables:
+3. En Railway, el servicio `respaldo` lo crea `.railway/railway.ts` (ver
+   `docs/10-OPERACION.md`). Ponle estas variables:
 
 | Variable | Valor |
 | --- | --- |
@@ -129,7 +129,7 @@ A mano, si hace falta:
 
 | Fecha | Copia | Resultado | Quién |
 | --- | --- | --- | --- |
-| | | | |
+| 30-11-2026 | `fintora-20261130-070411.dump` | Bien. SHA-256 correcto, 13 usuarios y 446 movimientos, igual que producción. Primer simulacro en staging | Carlos |
 
 ## Desarrollo local con SQLite
 
