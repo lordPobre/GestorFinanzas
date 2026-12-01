@@ -1,0 +1,41 @@
+name: Staging al día con main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: staging-al-dia
+  cancel-in-progress: false
+
+jobs:
+  igualar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+      - name: Traer main a staging
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "staging ya tiene todo lo de main."
+            exit 0
+          fi
+          if git merge --ff-only origin/main; then
+            echo "staging avanzó hasta main."
+          elif git merge --no-edit origin/main; then
+            echo "staging tenía cambios propios; se unió con main."
+          else
+            git merge --abort
+            echo "::error::main y staging chocan en los mismos archivos. Hay que unirlos a mano: git switch staging && git pull && git merge origin/main"
+            exit 1
+          fi
+          git push origin HEAD:staging
