@@ -55,15 +55,15 @@
 .ind2c-eje { display: flex; justify-content: space-between; font-size: 13px; color: rgba(30, 26, 21, .7); }
 .ind2c-uso { margin: 0; font-size: 15px; line-height: 1.45; color: #4F4840; }
 .ind2c-conv-titulo { font-size: 17px; }
-.ind2c-conv-fila { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 12px; }
+.ind2c-conv-fila { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; gap: 12px; }
 .ind2c-caja { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 16px; border-radius: 16px; border: 1px solid rgba(30, 26, 21, .14); background: #FFFFFF; }
 .ind2c-caja:focus-within { border-color: #0D6E55; }
 .ind2c-caja span { font-size: 13px; font-weight: 700; color: rgba(30, 26, 21, .7); }
-.ind2c-caja input { width: 100%; padding: 0; border: none; outline: none; background: transparent; color: #1E1A15; font: inherit; font-size: 26px; font-weight: 700; }
+.ind2c-caja input[data-ind-monto] { display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0; outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; background: transparent; color: #1E1A15; font: inherit; font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .ind2c-caja.verde { border-color: transparent; background: rgba(15, 123, 95, .1); }
 .ind2c-caja.verde span, .ind2c-caja.verde b { color: #0D6E55; }
-.ind2c-caja.verde b { font-size: 26px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ind2c-girar { width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(30, 26, 21, .06); color: #1E1A15; cursor: pointer; }
+.ind2c-caja.verde b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ind2c-girar { align-self: center; width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(30, 26, 21, .06); color: #1E1A15; cursor: pointer; }
 .ind2c-girar:hover { background: rgba(30, 26, 21, .1); }
 .ind2c-girar:focus-visible { outline: 2px solid #0D6E55; outline-offset: 2px; }
 .ind2c-fuente { margin: 0; font-size: 13px; color: rgba(30, 26, 21, .7); }
@@ -89,6 +89,6 @@
   .ind2c-rangos button { flex: 1; }
   .ind2c-conv-fila { gap: 8px; }
   .ind2c-caja { padding: 10px 12px; }
-  .ind2c-caja input, .ind2c-caja.verde b { font-size: 20px; }
+  .ind2c-caja input[data-ind-monto], .ind2c-caja.verde b { font-size: 20px; }
 }
 }

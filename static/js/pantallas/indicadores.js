@@ -21,6 +21,16 @@
   var lista = q('[data-ind-lista]');
   var monto = q('[data-ind-monto]');
 
+  var regla = document.createElement('canvas').getContext('2d');
+  function ajustar(el, txt, minimo) {
+    el.style.fontSize = '';
+    var cs = getComputedStyle(el);
+    var tope = parseFloat(cs.fontSize);
+    var ancho = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    regla.font = cs.fontWeight + ' ' + tope + 'px ' + cs.fontFamily;
+    var mide = regla.measureText(txt).width * 1.04;
+    if (ancho > 0 && mide > ancho) el.style.fontSize = Math.max(minimo, Math.floor(tope * ancho / mide)) + 'px';
+  }
   function num(v, dec) { return v.toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
   function plata(v, dec) { return '$' + num(v, dec); }
   function fecha(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -137,9 +147,13 @@
     var n = parseFloat(String(monto.value).replace(/\./g, '').replace(',', '.')) || 0;
     q('[data-ind-de]').textContent = estado.alReves ? 'Pesos' : m.unidad;
     q('[data-ind-a]').textContent = estado.alReves ? m.unidad + ', hoy' : 'En pesos, hoy';
-    q('[data-ind-resultado]').textContent = estado.alReves
+    var res = q('[data-ind-resultado]');
+    res.textContent = estado.alReves
       ? num(n / hoy, 2) + ' ' + m.corto
       : '$' + Math.round(n * hoy).toLocaleString('es-CL');
+    res.title = res.textContent;
+    ajustar(res, res.textContent, 13);
+    ajustar(monto, monto.value, 16);
     monto.setAttribute('aria-label', 'Monto en ' + (estado.alReves ? 'pesos' : m.unidad));
   }
 
@@ -204,6 +218,7 @@
     });
   });
   monto.addEventListener('input', convertir);
+  window.addEventListener('resize', convertir);
   q('[data-ind-girar]').addEventListener('click', function () {
     estado.alReves = !estado.alReves;
     monto.value = estado.alReves ? '100.000' : '1';

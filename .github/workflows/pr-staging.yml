@@ -1,0 +1,45 @@
+name: PR de staging a main
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-staging
+  cancel-in-progress: false
+
+jobs:
+  abrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Abrir el PR si hace falta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pendientes=$(git rev-list --count origin/main..origin/staging)
+          if [ "$pendientes" -eq 0 ]; then
+            echo "staging no tiene nada que main no tenga."
+            exit 0
+          fi
+          abierto=$(gh pr list --base main --head staging --state open --json number --jq '.[0].number')
+          if [ -n "$abierto" ]; then
+            echo "El PR #$abierto ya está abierto; el push lo actualizó."
+            exit 0
+          fi
+          {
+            echo "Cambios en staging que todavía no están en producción:"
+            echo
+            git log --no-merges --format='- %s' origin/main..origin/staging
+            echo
+            echo "Antes de fusionar: revisa staging y espera el control de calidad."
+          } > cuerpo.md
+          gh pr create --base main --head staging --title "Pasar staging a producción" --body-file cuerpo.md

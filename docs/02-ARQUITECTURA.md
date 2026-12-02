@@ -2,7 +2,7 @@
 
 ## Panorama
 
-Fintora es un monolito Django que renderiza HTML en el servidor. No hay API pública ni *framework* de front-end: cada pantalla es una plantilla de Django con CSS propio y un JavaScript pequeño por pantalla, y las acciones rápidas (pagar una cuota, abonar) usan `fetch` contra las mismas vistas. Se instala en el teléfono como PWA.
+Fintora es un monolito Django que renderiza HTML en el servidor. No hay *framework* de front-end, y la única API es una pequeña con clave personal (`/api/v1/`) para anotar desde afuera: cada pantalla es una plantilla de Django con CSS propio y un JavaScript pequeño por pantalla, y las acciones rápidas (pagar una cuota, abonar) usan `fetch` contra las mismas vistas. Se instala en el teléfono como PWA.
 
 | Capa | Tecnología |
 | --- | --- |
@@ -20,7 +20,7 @@ Fintora es un monolito Django que renderiza HTML en el servidor. No hay API púb
 | Fotos | Pillow: toda foto subida se vuelve a guardar como JPEG de máximo 1024 px, sin EXIF (`fotos.py`) |
 | Servidor | gunicorn 23: 2 workers × 4 hilos, *timeout* de 60 s |
 | Monitoreo | Sentry opcional (`SENTRY_DSN`), sin datos personales |
-| Front-end | CSS propio (`finapp.css`, el tema en vidrio `tema-vidrio.css` y hojas por pantalla), Chart.js 4 servido desde `static/vendor`, Font Awesome y las fuentes Manrope y JetBrains Mono servidas localmente |
+| Front-end | CSS propio en capas: `capas.css` (letra y Font Awesome), `fintora-2c.css` y una hoja `*-2c.css` por pantalla, todas dentro de `@layer app`. Letra Familjen Grotesk y Font Awesome servidas localmente. `tema-vidrio.css` sigue en el repositorio sin cargarse |
 
 ## Estructura del repositorio
 
@@ -75,8 +75,9 @@ finanzas/
   tests/
 static/               css, js (finapp.js, tour.js, passkeys.js, sw.js, pantallas/), img, vendor
 docs/                 esta documentación
-railway.json          build y despliegue del servicio web
-railway/              servicios programados: avisos, inactivas, respaldo, avatares y limpieza
+.railway/railway.ts   servicios de Railway en producción y staging (ver 10)
+railway/              Dockerfile.respaldo, la imagen del respaldo y del simulacro
+.github/workflows/    ci.yml, railway-config.yml, pr-staging.yml y staging-al-dia.yml
 .gitleaks.toml        excepciones del escaneo de secretos del CI
 ```
 
@@ -255,6 +256,6 @@ La lista completa y dónde se configura cada una está en [09 · Instalación y 
 
 ## Límites de la arquitectura actual
 
-- **Un solo proceso de negocio.** Todo corre dentro de la petición, sin colas. Las llamadas a la IA, a ElevenLabs y a Resend bloquean el hilo hasta 10 s (correo) o lo que tarde Anthropic. Con 2 × 4 hilos alcanza para el uso actual, pero con carga habría que pasarlas a una tarea en segundo plano.
+- **La cola.** El correo, el análisis y el plan con IA y las preguntas a la esfera van por `django-q2`, con la base como intermediario y el servicio `Cola` corriendo `qcluster`. La cartola se lee en un hilo del proceso web, 2 a la vez, porque la cola guarda sus argumentos en la base y el archivo no debe quedar ahí. La voz de ElevenLabs sigue dentro de la petición.
 - **Cálculos en Python sobre listas.** Muchas pantallas traen todos los objetos del usuario con `prefetch_related` y calculan en memoria. Es correcto y está probado que no hace consultas extra por fila, pero crece linealmente con el historial. El primer lugar donde se va a notar es `resumen_mes`, que recorre todas las compras en cuotas del usuario.
 - **Vínculos por texto.** El egreso de una suscripción se encuentra por su descripción (`Suscripción: {nombre}`). Ver [13 · Deuda técnica](13-DEUDA-TECNICA-Y-HOJA-DE-RUTA.md).

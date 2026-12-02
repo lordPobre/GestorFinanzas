@@ -38,8 +38,8 @@ etiquetado se comporta como el real, y ese error es peor que el inverso.
    (`railway environment new staging`), y `railway config apply` con ese
    entorno elegido. `.railway/railway.ts` crea ahí web, Cola, Postgres y el
    servicio `simulacro`, desde la rama `staging`, sin dominios propios ni
-   tareas programadas. Para mandar algo a staging:
-   `git push origin HEAD:staging`.
+   tareas programadas. Cómo llegan los cambios a staging y de ahí a
+   producción está en «Ramas y PR», más abajo.
 2. **Postgres propio**: el del entorno. En web, Cola y simulacro,
    `DATABASE_URL=${{Postgres.DATABASE_URL}}`; no copiar la de producción ni
    «solo para esta prueba».
@@ -104,3 +104,86 @@ python manage.py limpiar_inactivas --seco
 ```
 
 `--seco` no envía ni borra: solo dice qué haría.
+
+## Ramas y PR
+
+Todo cambio entra por `staging`. `main` solo cambia al fusionar un PR en
+GitHub, y es la rama que despliega producción.
+
+```
+tu computador ──push──▶ staging ──PR──▶ main
+                           ▲               │
+                           └── al día ◀────┘
+```
+
+1. **Trabajar en `staging`.** En el computador no se hacen commits en
+   `main`.
+
+   ```bash
+   git switch staging
+   git add .
+   git commit -m "Lote 291: ..."
+   git subir
+   ```
+
+2. **Se abre el PR solo.** `.github/workflows/pr-staging.yml` abre el PR de
+   `staging` a `main` con la lista de commits, o lo deja como está si ya
+   había uno abierto (el push ya lo actualizó). El control de calidad corre
+   sobre el push a `staging` y sus resultados aparecen en el PR.
+3. **Revisar staging.** Railway despliega `staging` en su entorno. Se prueba
+   ahí lo que cambió el lote.
+4. **Fusionar el PR** con «Create a merge commit», cuando el control de
+   calidad esté en verde. Producción se despliega desde `main`.
+5. **`staging` queda al día sola.** `.github/workflows/staging-al-dia.yml`
+   lleva `staging` hasta `main` después de cada fusión. Si alguna vez chocan
+   (alguien editó lo mismo en las dos), la Action falla con el aviso y se une
+   a mano:
+
+   ```bash
+   git switch staging
+   git pull
+   git merge origin/main
+   git subir
+   ```
+
+### Por qué no se ejecutan en cadena
+
+Lo que una Action sube con el token de GitHub no dispara otras Actions. Por
+eso, cuando `staging-al-dia` mueve `staging`, no se abre un PR vacío ni se
+repite el control de calidad. Railway sí despliega `staging` de nuevo, y
+queda igual que producción.
+
+### Configuración del computador
+
+Una sola vez:
+
+```bash
+git config --global pull.rebase true
+git config --global push.autoSetupRemote true
+git config --global fetch.prune true
+git config --global core.pager cat
+git config --global alias.subir '!git pull && git push'
+```
+
+`git subir` trae lo que haya cambiado en GitHub y sube lo tuyo. Reemplaza al
+`git push` de siempre.
+
+### Configuración del repositorio en GitHub
+
+- **Settings → Actions → General → Workflow permissions**: «Read and write
+  permissions» y marcar «Allow GitHub Actions to create and approve pull
+  requests». Sin lo segundo, `pr-staging` no puede abrir el PR.
+- **Settings → General → Pull Requests**: dejar marcado solo «Allow merge
+  commits». Con squash o rebase, `main` queda con commits que `staging` no
+  tiene y las dos ramas se separan en cada fusión.
+- **Settings → Rules → Rulesets → New branch ruleset** para `main`
+  (Enforcement: Active, Target: Default branch):
+  - Restrict deletions.
+  - Block force pushes.
+  - Require a pull request before merging, con 0 aprobaciones requeridas
+    (no hay un segundo revisor).
+  - Require status checks to pass: `pruebas`, `navegador`, `despliegue` y
+    `javascript`. Aparecen en la lista después de la primera corrida en
+    `staging`.
+- `staging` sin reglas: la Action `staging-al-dia` tiene que poder subir a
+  ella.
