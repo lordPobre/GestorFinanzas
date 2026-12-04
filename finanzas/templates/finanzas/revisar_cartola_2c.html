@@ -1,49 +1,40 @@
-{% extends 'finanzas/base.html' %}
+{% extends 'finanzas/base_2c.html' %}
 {% load static %}
 {% load moneda marcas %}
 {% block title %}Revisar cartola · Fintora{% endblock %}
-{% block search_placeholder %}Filtrar movimientos{% endblock %}
 
 {% block content %}
-
-<div class="sec-top centrado">
-  <a href="{% url 'importar_cartola' %}" class="sec-volver" aria-label="Volver a subir el archivo"><i class="fas fa-chevron-left"></i></a>
-  <h1 class="sec-titulo">Revisar cartola</h1>
-  <a href="{% url 'descartar_cartola' %}" class="sec-accion" aria-label="Descartar la cartola" title="Descartar: no se guarda nada"><i class="fas fa-xmark"></i><span>Descartar</span></a>
-</div>
-
-<section class="sec-hero ca-hero">
-  <ol class="ca-pasos" aria-label="Pasos">
-    <li class="hecho"><span><i class="fas fa-check"></i></span><em>Subir</em></li>
-    <li class="on"><span>2</span><em>Revisar</em></li>
-    <li><span>3</span><em>Guardar</em></li>
-  </ol>
-  <span class="ca-titular">Revisa antes de guardar</span>
-  <span class="ca-nota ca-banco">{% marca_de c.banco as mb %}{% if mb %}{% include 'finanzas/_marca.html' with m=mb clase="ca-banco-logo" %}{% endif %}<span>{{ c.banco }}{% if c.periodo %} · {{ c.periodo }}{% endif %}{% if c.cuenta %} · cuenta {{ c.cuenta }}{% endif %}</span></span>
-  <div class="sec-chips">
-    <span class="chip-vidrio"><b>{{ nuevas }}</b> nuevo{{ nuevas|pluralize:"s" }}</span>
-    <span class="chip-vidrio"><b>{{ repetidas }}</b> ya estaba{{ repetidas|pluralize:"n" }}</span>
-    {% if reemplazos %}<span class="chip-vidrio"><b>{{ reemplazos }}</b> reemplaza{{ reemplazos|pluralize:"n" }} uno que ya tenías</span>{% endif %}
-    {% if conocidas %}<span class="chip-vidrio"><b>{{ conocidas }}</b> cuota{{ conocidas|pluralize }} de compras que ya tenías</span>{% endif %}
+<div class="f2c-pagina rv2c rv-hoja">
+  <div class="rv2c-cab">
+    <a href="{% url 'importar_cartola' %}" class="sec-volver" aria-label="Volver a subir el archivo"><i class="fas fa-chevron-left"></i></a>
+    <ol class="ca-pasos" aria-label="Pasos">
+      <li class="hecho"><span><i class="fas fa-check"></i></span><em>Subir</em></li>
+      <li class="on"><span>2</span><em>Revisar</em></li>
+      <li><span>3</span><em>Guardar</em></li>
+    </ol>
+    <a href="{% url 'descartar_cartola' %}" class="f2c-btn rojo chico rv2c-descartar" title="Descartar: no se guarda nada"><i class="fas fa-xmark"></i>Descartar</a>
   </div>
-</section>
 
-<section class="sec-hoja rv-hoja">
-  {% if c.cuadra %}
-  <div class="sec-tip verde">
-    <span class="sec-tip-icono"><i class="fas fa-circle-check"></i></span>
-    <span class="sec-tip-txt">
-      <b>La cartola cuadra</b>
-      <span>{{ c.nota_cuadre }}</span>
+  <div class="rv2c-intro">
+    <h1 class="rv2c-titulo">Revisa antes de guardar</h1>
+    <div class="rv2c-banco">{% marca_de c.banco as mb %}{% if mb %}{% include 'finanzas/_marca.html' with m=mb clase="ca-banco-logo" %}{% endif %}<span class="f2c-txt"><b>{{ c.banco }}</b>{% if c.periodo or c.cuenta %}<span>{% if c.periodo %}{{ c.periodo }}{% endif %}{% if c.periodo and c.cuenta %} · {% endif %}{% if c.cuenta %}cuenta {{ c.cuenta }}{% endif %}</span>{% endif %}</span></div>
+    <span class="f2c-chips">
+      <span><b>{{ nuevas }}</b>nuevo{{ nuevas|pluralize:"s" }}</span>
+      <span><b>{{ repetidas }}</b>ya estaba{{ repetidas|pluralize:"n" }}</span>
+      {% if reemplazos %}<span><b>{{ reemplazos }}</b>reemplaza{{ reemplazos|pluralize:"n" }} uno que ya tenías</span>{% endif %}
+      {% if conocidas %}<span><b>{{ conocidas }}</b>cuota{{ conocidas|pluralize }} de compras que ya tenías</span>{% endif %}
     </span>
+  </div>
+
+  {% if c.cuadra %}
+  <div class="f2c-aviso verde">
+    <span class="f2c-aviso-icono"><i class="fas fa-circle-check"></i></span>
+    <span class="f2c-txt"><b>La cartola cuadra</b><span>{{ c.nota_cuadre }}</span></span>
   </div>
   {% else %}
-  <div class="sec-tip rojo">
-    <span class="sec-tip-icono"><i class="fas fa-triangle-exclamation"></i></span>
-    <span class="sec-tip-txt">
-      <b>No cuadra por {{ descuadre|money }}</b>
-      <span>{{ c.nota_cuadre }} Revisa fila por fila antes de guardar, o descarta e inténtalo con otro archivo.</span>
-    </span>
+  <div class="f2c-aviso rojo">
+    <span class="f2c-aviso-icono"><i class="fas fa-triangle-exclamation"></i></span>
+    <span class="f2c-txt"><b>No cuadra por {{ descuadre|money }}</b><span>{{ c.nota_cuadre }} Revisa fila por fila antes de guardar, o descarta e inténtalo con otro archivo.</span></span>
   </div>
   {% endif %}
 
@@ -188,10 +179,10 @@
 
     <div class="rv-pie">
       <span class="rv-cuenta" id="cuenta">Se guardarán {{ nuevas }} movimientos.</span>
-      <button type="submit" class="sec-btn agua" id="btnGuardarCartola">Guardar los marcados</button>
+      <button type="submit" class="sec-btn" id="btnGuardarCartola">Guardar los marcados</button>
     </div>
   </form>
-</section>
+</div>
 {% endblock %}
 
 {% block extra_js %}

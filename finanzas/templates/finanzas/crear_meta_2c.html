@@ -1,0 +1,51 @@
+{% extends 'finanzas/base_2c.html' %}
+{% load static %}
+{% block title %}{% if editar %}Editar meta{% else %}Nueva meta{% endif %} · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas {% if editar %}fa-pen{% else %}fa-bullseye{% endif %}"></i></span>
+        <div>
+          <h1 class="modal-title">{% if editar %}Editar {{ meta.nombre }}{% else %}Nueva meta{% endif %}</h1>
+          <div class="modal-sub">Con una fecha calculamos cuánto aportar al mes.</div>
+        </div>
+      </div>
+      <a href="{% url 'metas' %}" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+
+    <form method="post" class="c2c-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'metas' %}">
+      {% if form.non_field_errors %}<div class="c2c-campo">{% for e in form.non_field_errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</div>{% endif %}
+      <label class="c2c-campo" for="{{ form.nombre.id_for_label }}"><span>Nombre de la meta</span>{{ form.nombre }}{% for e in form.nombre.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+      <div class="c2c-fila-campos">
+        <label class="c2c-campo" for="{{ form.monto_meta.id_for_label }}"><span>Cuánto necesitas</span>{{ form.monto_meta }}{% for e in form.monto_meta.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+        <label class="c2c-campo" for="{{ form.monto_actual.id_for_label }}"><span>Ya tienes (opcional)</span>{{ form.monto_actual }}{% for e in form.monto_actual.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+      </div>
+      <label class="c2c-campo" for="{{ form.fecha_limite.id_for_label }}"><span>{{ form.fecha_limite.label }}</span>{{ form.fecha_limite }}<small>{{ form.fecha_limite.help_text }}</small>{% for e in form.fecha_limite.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+      <div class="c2c-previo" id="cajaPlan" hidden>
+        <span class="c2c-previo-etq">Tu plan</span>
+        <div><span>Aportando al mes</span><b id="planMes">$0</b></div>
+        <span id="planNota"></span>
+      </div>
+      <button type="submit" class="c2c-guardar">{% if editar %}Guardar cambios{% else %}Crear meta{% endif %}</button>
+    </form>
+
+    {% if editar %}
+    <form method="post" action="{% url 'eliminar_meta' meta.pk %}" class="fo2c-borrar" data-confirm="¿Eliminar la meta {{ meta.nombre }}?">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'metas' %}">
+      <button type="submit" class="c2c-eliminar"><i class="fas fa-trash-can"></i>Eliminar esta meta</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" data-js="crear-meta" src="{% static 'js/pantallas/crear-meta.js' %}" nonce="{{ csp_nonce }}" data-meta="{{ form.monto_meta.id_for_label }}" data-actual="{{ form.monto_actual.id_for_label }}" data-fecha="{{ form.fecha_limite.id_for_label }}"></script>
+{% endblock %}
