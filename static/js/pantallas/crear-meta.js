@@ -16,16 +16,16 @@
 
   function pintar() {
     var falta = Number(meta.value || 0) - Number(actual && actual.value || 0);
-    if (falta <= 0 || !fecha.value) { caja.style.display = 'none'; return; }
+    if (falta <= 0 || !fecha.value) { caja.hidden = true; return; }
     var hoy = new Date(), fin = new Date(fecha.value);
     var meses = (fin.getFullYear() - hoy.getFullYear()) * 12 + (fin.getMonth() - hoy.getMonth());
     if (meses <= 0) {
-      caja.style.display = 'block';
+      caja.hidden = false;
       mes.textContent = '$' + Math.round(falta).toLocaleString('es-CL');
       nota.textContent = 'La fecha es este mes: tendrías que juntarlo todo de una vez.';
       return;
     }
-    caja.style.display = 'block';
+    caja.hidden = false;
     mes.textContent = '$' + Math.round(falta / meses).toLocaleString('es-CL');
     nota.textContent = 'Te faltan $' + Math.round(falta).toLocaleString('es-CL')
       + ' y quedan ' + meses + ' mes' + (meses === 1 ? '' : 'es') + '.';
