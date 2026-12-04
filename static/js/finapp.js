@@ -142,7 +142,7 @@
       var dias = Number(el.dataset.dias || 1);
       var v = base + sign * e.detail.value;
       el.textContent = '$' + Math.round(v).toLocaleString('es-CL');
-      el.style.color = v < 0 ? 'var(--coral)' : '#f5f5f5';
+      el.style.color = v < 0 ? 'var(--coral-texto)' : '';
       var perDia = el.parentElement.querySelector('[data-preview-dia]');
       if (perDia) perDia.textContent = '$' + Math.round(Math.max(0, v) / dias).toLocaleString('es-CL');
     });

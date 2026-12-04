@@ -20,14 +20,14 @@ class SaludoTests(TestCase):
         self.assertIn('class="i2c-campana"', html)
 
     def test_las_pantallas_con_titulo_no_la_llevan(self):
-        for nombre in ('metas', 'perfil', 'deudas', 'por_pagar'):
+        for nombre in ('metas', 'perfil', 'deudas', 'por_pagar', 'encuesta'):
             with self.subTest(nombre):
                 self.assertNotIn('class="saludo-card"', self._html(nombre))
 
-    def test_la_encuesta_si_la_lleva(self):
+    def test_la_encuesta_usa_la_campana_del_encabezado(self):
         html = self._html('encuesta')
-        self.assertEqual(html.count('class="saludo-card"'), 1)
-        self.assertIn('<button type="button" class="saludo-campana"', html)
+        self.assertIn('class="f2c-campana"', html)
+        self.assertNotIn('class="saludo-campana"', html)
 
     def test_las_campanas_avisan_por_lo_mismo(self):
         for avisos in ({'cuotas_atrasadas': 1}, {'pendientes_sin_pagar': [1]}, {'insights': [1]},

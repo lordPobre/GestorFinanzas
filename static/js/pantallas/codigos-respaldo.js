@@ -3,7 +3,7 @@
     document.querySelectorAll('.codigo-respaldo'),
     function (el) { return el.textContent.trim(); }
   );
-  var texto = 'Códigos de respaldo de FinApp\n' +
+  var texto = 'Códigos de respaldo de Fintora\n' +
               'Cada uno sirve una sola vez.\n\n' + codigos.join('\n');
 
   document.getElementById('btnCopiar').addEventListener('click', function () {
@@ -22,7 +22,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'finapp-codigos-respaldo.txt';
+    a.download = 'fintora-codigos-respaldo.txt';
     a.click();
     URL.revokeObjectURL(url);
   });
