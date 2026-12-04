@@ -1,0 +1,58 @@
+{% extends 'finanzas/base_2c.html' %}
+{% load static %}
+{% block title %}{% if editar %}Editar compra{% else %}Nueva compra en cuotas{% endif %} · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas {% if editar %}fa-pen{% else %}fa-credit-card{% endif %}"></i></span>
+        <div>
+          <h1 class="modal-title">{% if editar %}Editar compra{% else %}Nueva compra en cuotas{% endif %}</h1>
+          <div class="modal-sub">{% if editar %}{% if deuda.cuotas_pagadas == 1 %}Llevas 1 cuota pagada.{% elif deuda.cuotas_pagadas %}Llevas {{ deuda.cuotas_pagadas }} cuotas pagadas.{% else %}Todavía no pagas ninguna cuota.{% endif %}{% else %}Pon el valor de la cuota y cuántas son. Calculamos el total.{% endif %}</div>
+        </div>
+      </div>
+      <a href="{% url 'deudas' %}" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+
+    <form method="post" class="c2c-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'deudas' %}">
+      {% if form.non_field_errors %}<div class="c2c-campo">{% for e in form.non_field_errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</div>{% endif %}
+      <label class="c2c-campo" for="{{ form.acreedor.id_for_label }}"><span>Dónde compraste</span>{{ form.acreedor }}{% for e in form.acreedor.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+      <div class="c2c-fila-campos">
+        <label class="c2c-campo" for="{{ form.valor_cuota.id_for_label }}"><span>Valor de la cuota</span>{{ form.valor_cuota }}<small>{{ form.valor_cuota.help_text }}</small>{% for e in form.valor_cuota.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+        <label class="c2c-campo" for="{{ form.cuotas_totales.id_for_label }}"><span>Cuotas</span>{{ form.cuotas_totales }}{% for e in form.cuotas_totales.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+      </div>
+      <label class="c2c-campo" for="{{ form.fecha_inicio.id_for_label }}"><span>Primer pago</span>{{ form.fecha_inicio }}<small>{{ form.fecha_inicio.help_text }}</small>{% for e in form.fecha_inicio.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}</label>
+      <div class="c2c-campo"><span>Categoría del gasto</span>
+        {{ form.categoria.as_hidden }}
+        <div class="chips c2c-chips-cat" data-field="#{{ form.categoria.id_for_label }}">
+          {% for value, label in form.fields.categoria.choices %}<button type="button" class="chip{% if value == form.categoria.value %} on{% endif %}" data-value="{{ value }}">{{ label }}</button>{% endfor %}
+        </div>
+        {% for e in form.categoria.errors %}<small class="fo2c-error">{{ e }}</small>{% endfor %}
+      </div>
+      <div class="c2c-previo">
+        <span class="c2c-previo-etq">Quedaría así</span>
+        <div><span>Total de la compra</span><b id="cuotaPreview">$0</b></div>
+        <span id="finPreview">Pon la cuota y cuántas son</span>
+      </div>
+      <button type="submit" class="c2c-guardar">{% if editar %}Guardar cambios{% else %}Guardar compra{% endif %}</button>
+    </form>
+
+    {% if editar %}
+    <form method="post" action="{% url 'eliminar_deuda' deuda.pk %}" class="fo2c-borrar" data-confirm="¿Eliminar {{ deuda.acreedor }}? Se borran también sus pagos registrados.">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'deudas' %}">
+      <button type="submit" class="c2c-eliminar"><i class="fas fa-trash-can"></i>Eliminar esta compra</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" data-js="deudas" src="{% static 'js/pantallas/deudas.js' %}" nonce="{{ csp_nonce }}" data-cuota="{{ form.valor_cuota.id_for_label }}" data-cuotas="{{ form.cuotas_totales.id_for_label }}" data-inicio="{{ form.fecha_inicio.id_for_label }}"></script>
+{% endblock %}

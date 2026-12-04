@@ -14,6 +14,7 @@ PLANTILLAS = {
     'finanzas/form_transaccion.html': 'finanzas/form_transaccion_2c.html',
     'finanzas/form_suscripcion.html': 'finanzas/form_suscripcion_2c.html',
     'finanzas/editar_suscripcion.html': 'finanzas/editar_suscripcion_2c.html',
+    'finanzas/form_deuda.html': 'finanzas/form_deuda_2c.html',
     'finanzas/onboarding.html': 'finanzas/onboarding_2c.html',
     'finanzas/repetidos.html': 'finanzas/repetidos_2c.html',
     'finanzas/landing.html': 'finanzas/landing_2c.html',
