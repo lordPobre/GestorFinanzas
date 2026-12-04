@@ -680,4 +680,10 @@ html.f2c .res-kpi-valor, html.f2c .res-titulo { font-weight: 700; }
   html.f2c body:has(.rv-hoja) .f2c-main { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   html.f2c .av-invita-acciones, html.f2c .aviso-encuesta-acciones { flex: 1 1 100%; }
 }
+html.f2c .aviso-2fa { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--amarillo-tenue); border: 1px solid var(--amarillo-borde); color: #7A5A12; font-size: 14px; font-weight: 600; line-height: 1.45; }
+html.f2c .aviso-2fa i { color: #8A5F0F; }
+html.f2c .codigos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html.f2c .codigo-respaldo { display: block; padding: 12px 8px; border-radius: 12px; background: #fff; border: 1px solid rgba(30, 26, 21, .1); color: #1E1A15; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; font-weight: 600; letter-spacing: .04em; text-align: center; font-variant-numeric: tabular-nums; user-select: all; }
+html.f2c .confirmo-2fa { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; color: #1E1A15; cursor: pointer; }
+html.f2c .confirmo-2fa input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #1E1A15; }
 }
