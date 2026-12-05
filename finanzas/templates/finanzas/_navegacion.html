@@ -14,16 +14,5 @@
   </a>
 {% endfor %}</nav>{% elif modo == 'titulo' %}<span class="topbar-titulo-2c">{{ titulo }}</span>{% elif modo == 'pestanas' %}{% if pestanas %}<nav class="sec-2c-pestanas" data-seccion="{{ seccion }}" aria-label="{% if seccion == 'plan' %}Plan{% else %}Tú{% endif %}">
 {% for p in pestanas %}  <a href="{{ p.url }}" class="sec-2c-pestana{% if p.activa %} on{% endif %}"{% if p.activa %} aria-current="page"{% endif %}>{{ p.etiqueta }}</a>
-{% endfor %}</nav>{% endif %}{% elif modo == 'barra' %}<nav class="bottomnav">
-{% for i in barra %}  <a href="{{ i.url }}" data-label="{{ i.etiqueta }}" class="nav-item {% if i.activa %}active{% endif %}"{% if i.activa %} aria-current="page"{% endif %}>
-    <i class="fas {{ i.icono }}"></i><span>{{ i.etiqueta }}</span>
-  </a>
-{% endfor %}  <button type="button" class="nav-item {% if mas_activo %}active{% endif %}" data-open="#modalMas" data-label="Más">
-    <i class="fas fa-grip"></i><span>Más</span>
-  </button>
-</nav>{% elif modo == 'hoja' %}<div class="hoja-grid">
-{% for i in hoja %}      <a href="{{ i.url }}" class="hoja-item">
-        <span class="icon-tile {{ i.tinta }}">{% if i.avatar and profile.foto_url %}<img src="{{ profile.foto_url }}" alt="" data-quitar-si-falla>{% endif %}<i class="fas {{ i.icono }}"></i></span><span>{{ i.etiqueta }}</span>{% if i.cuenta_items %}
-        <span class="nav-count">{{ i.cuenta_items }}</span>{% endif %}</a>
-{% endfor %}    </div>{% elif modo == 'cuenta' %}{% for i in cuenta %}<a href="{{ i.url }}"><i class="fas {{ i.icono }}"></i>{{ i.etiqueta }}</a>
+{% endfor %}</nav>{% endif %}{% elif modo == 'cuenta' %}{% for i in cuenta %}<a href="{{ i.url }}"><i class="fas {{ i.icono }}"></i>{{ i.etiqueta }}</a>
           {% endfor %}{% endif %}

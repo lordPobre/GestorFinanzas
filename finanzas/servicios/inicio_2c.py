@@ -46,6 +46,8 @@ def datos_inicio_2c(usuario, r, plata, proyecciones_deuda, pagos=None, sueldo=No
     return {
         'cifra_2c': cifra,
         'disponible_abs': plata(abs(r['disponible'])),
+        'cifra_pasada': r['disponible'] < 0 and r['ingresos'] > 0,
+        'cifra_sin_ingreso': r['disponible'] < 0 and not r['ingresos'] > 0,
         'categorias_2c': categorias[:4],
         'dia_a_dia': dia_a_dia,
         'cuotas_6_meses': serie,

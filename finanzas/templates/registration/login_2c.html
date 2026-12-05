@@ -110,7 +110,7 @@
 </div>
 {% endif %}
 
-<script src="{% static 'js/finapp.js' %}"></script>
+<script src="{% static 'js/finapp.js' %}" nonce="{{ csp_nonce }}"></script>
 <script src="{% static 'js/dispositivo.js' %}" nonce="{{ csp_nonce }}"></script>
 <script src="{% static 'js/passkeys.js' %}" nonce="{{ csp_nonce }}"></script>
 <script src="{% static 'js/pantallas/login.js' %}" nonce="{{ csp_nonce }}" data-url-opciones="{% url 'passkey_entrar_opciones' %}" data-url-verificar="{% url 'passkey_entrar_verificar' %}"></script>

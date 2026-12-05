@@ -58,7 +58,7 @@
 </div>
 {% endif %}
 
-<script src="{% static 'js/finapp.js' %}"></script>
+<script src="{% static 'js/finapp.js' %}" nonce="{{ csp_nonce }}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

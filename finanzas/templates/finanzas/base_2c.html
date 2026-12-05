@@ -38,7 +38,7 @@
   <script src="{% static 'js/pantallas/android-app.js' %}" nonce="{{ csp_nonce }}"></script>
   <script type="speculationrules" nonce="{{ csp_nonce }}">
   {"prefetch": [{"where": {"and": [
-    {"selector_matches": ".sidebar-nav a[href], .bottomnav a[href], .hoja-grid a[href], .topbar-menu a[href], .ini-tile[href], .ini-mes[href]"},
+    {"selector_matches": ".sidebar-nav a[href], .bottomnav a[href], .topbar-menu a[href], .sec-2c-pestanas a[href], .p2c-pestanas a[href], .topbar-mes a[href], .ini-mes-opcion[href], .i2c-tile[href], .i2c-link[href], .i2c-cuotas[href]"},
     {"href_matches": "/*"},
     {"not": {"href_matches": "/cartola/*"}}
   ]}, "eagerness": "moderate"}]}
@@ -59,10 +59,10 @@
     {% menu 'lateral' %}
     <span class="f2c-espacio"></span>
     {% estado_salud as salud_estado %}
-    <button type="button" class="f2c-salud" data-spot data-tour="salud"{% if esfera and profile.analisis_ia %} data-charla-abrir{% endif %} data-estado="{% if disponible < 0 %}rojo{% elif esfera_mes.estado %}{{ esfera_mes.estado }}{% else %}{% firstof salud_estado_mes salud_estado 'neutro' %}{% endif %}">
+    <button type="button" class="f2c-salud" data-spot data-tour="salud"{% if esfera and profile.analisis_ia %} data-charla-abrir{% endif %} data-estado="{% if cifra_pasada %}rojo{% elif esfera_mes.estado %}{{ esfera_mes.estado }}{% else %}{% firstof salud_estado_mes salud_estado 'neutro' %}{% endif %}">
       <span class="f2c-salud-fila">
         <span class="f2c-salud-esfera" aria-hidden="true"></span>
-        <span class="f2c-salud-txt"><b>{% if disponible < 0 %}Pasaste el límite{% elif esfera_mes.etiqueta %}{{ esfera_mes.etiqueta }}{% elif salud_score != None %}{{ salud_label|capfirst }}{% else %}Tu mes{% endif %}</b><span>{% if disponible < 0 %}Gastaste {{ disponible_abs|money }} más de lo que entró{% elif salud_score != None %}Salud {{ salud_score }} de 100{% elif esfera_mes.frase %}Tu resumen del mes está listo{% else %}Todavía sin datos del mes{% endif %}</span></span>
+        <span class="f2c-salud-txt"><b>{% if cifra_pasada %}Pasaste el límite{% elif esfera_mes.etiqueta %}{{ esfera_mes.etiqueta }}{% elif salud_score != None %}{{ salud_label|capfirst }}{% else %}Tu mes{% endif %}</b><span>{% if cifra_pasada %}Gastaste {{ disponible_abs|money }} más de lo que entró{% elif salud_score != None %}Salud {{ salud_score }} de 100{% elif esfera_mes.frase %}Tu resumen del mes está listo{% else %}Todavía sin datos del mes{% endif %}</span></span>
       </span>
       {% if esfera and profile.analisis_ia %}<span class="f2c-salud-pista">Toca para preguntar</span>{% endif %}
     </button>
@@ -103,42 +103,6 @@
 </div>
 
 {% menu 'barra' %}
-
-<div class="modal-overlay hoja-overlay" id="modalMas">
-  <div class="modal-box hoja-box">
-    <div class="modal-head">
-      <div class="modal-title">Todo lo demás</div>
-      <button class="modal-close" data-close aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
-    </div>
-    {% menu 'hoja' %}
-    <form method="post" action="{% url 'logout' %}" class="hoja-salir">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-glass btn-block tinta-coral">
-        <i class="fas fa-right-from-bracket ico-11"></i>Salir
-      </button>
-    </form>
-  </div>
-</div>
-
-<div class="modal-overlay hoja-overlay" id="modalAnotar">
-  <div class="modal-box hoja-box">
-    <div class="modal-head">
-      <div class="modal-title">¿Qué quieres anotar?</div>
-      <button class="modal-close" data-close aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
-    </div>
-    <div class="anotar-opciones">
-      <button type="button" class="anotar-opcion principal" data-open="#modalGasto" data-preset-tipo="EGRESO">
-        <i class="fas fa-plus"></i><span>Un gasto</span>
-      </button>
-      <button type="button" class="anotar-opcion" data-open="#modalGasto" data-preset-tipo="INGRESO">
-        <i class="fas fa-arrow-down tinta-verde-texto"></i><span>Un ingreso</span>
-      </button>
-      <a href="{% url 'importar_cartola' %}" class="anotar-opcion">
-        <i class="fas fa-file-import tinta-agua-texto"></i><span>Subir cartola del banco</span><small>PDF</small>
-      </a>
-    </div>
-  </div>
-</div>
 
 <div class="modal-overlay hoja-overlay" id="modalAvisos">
   <div class="modal-box hoja-box">
@@ -329,7 +293,7 @@
 
 <script type="module" src="{% static 'js/pantallas/estilos.js' %}" nonce="{{ csp_nonce }}"></script>
 <script type="module" src="{% static 'js/pantallas/vida-2c.js' %}" nonce="{{ csp_nonce }}"></script>
-<script type="module" src="{% static 'js/finapp.js' %}" nonce="{{ request.csp_nonce }}"></script>
+<script type="module" src="{% static 'js/finapp.js' %}" nonce="{{ csp_nonce }}"></script>
 <script type="module" data-js="panel-carga" src="{% static 'js/pantallas/panel-carga.js' %}" nonce="{{ csp_nonce }}" data-anotar="{% static 'js/pantallas/anotar.js' %}" data-tope="{% static 'js/pantallas/anotar-tope.js' %}" data-panel="{% static 'js/pantallas/panel-anotar.js' %}" data-marcas="{% static 'data/marcas.json' %}" {% if abrir_panel or request.GET.registrar %}data-abrir-panel="1"{% endif %}></script>
 <script type="module" src="{% static 'js/pantallas/anotar-2c.js' %}" nonce="{{ csp_nonce }}"></script>
 <script type="module" src="{% static 'js/pantallas/cuenta.js' %}" nonce="{{ csp_nonce }}"></script>

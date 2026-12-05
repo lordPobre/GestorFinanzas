@@ -86,19 +86,19 @@
 
 <div class="i2c-grid">
   <div class="i2c-col">
-    <section class="i2c-hero" data-tour="saldo" data-estado="{% if disponible < 0 %}rojo{% else %}{{ esfera.estado }}{% endif %}">
+    <section class="i2c-hero" data-tour="saldo" data-estado="{% if cifra_pasada %}rojo{% else %}{{ esfera.estado }}{% endif %}">
       <div class="i2c-cifra">
         {% saludo_hora as sal %}<div class="i2c-saludo" data-saludo-caja data-tono="{{ sal.tono }}"><span class="i2c-saludo-icono" aria-hidden="true"><i class="fas {{ sal.icono }}" data-saludo-icono></i></span><b><span data-saludo>{{ sal.texto }}</span>{% with n=profile.nombre_display|default:user.username|nombre_corto %}{% if n %}, {{ n }}{% endif %}{% endwith %}</b>{% now "l j \d\e F" as hoy_txt %}<span class="i2c-saludo-fecha">{{ hoy_txt|capfirst }}</span></div>
-        <span class="i2c-etq">{% if disponible >= 0 %}Puedes gastar{% else %}Te pasaste por{% endif %}</span>
-        <span class="i2c-monto{% if disponible < 0 %} negativo{% endif %}" data-cuenta="{{ disponible_abs|unlocalize }}">{{ disponible_abs|money }}</span>
-        {% if disponible < 0 %}<p class="i2c-frase">Gastaste más de lo que entró.</p>{% elif es_mes_actual %}<p class="i2c-frase">Te tocan <b>{{ por_dia|money }} por día</b> hasta el {{ ultimo_dia }}.</p>{% endif %}
+        <span class="i2c-etq">{% if cifra_pasada %}Te pasaste por{% elif cifra_sin_ingreso %}Llevas gastado{% else %}Puedes gastar{% endif %}</span>
+        <span class="i2c-monto{% if cifra_pasada %} negativo{% endif %}" data-cuenta="{{ disponible_abs|unlocalize }}">{{ disponible_abs|money }}</span>
+        {% if cifra_pasada %}<p class="i2c-frase">Gastaste más de lo que entró.</p>{% elif es_mes_actual and not cifra_sin_ingreso %}<p class="i2c-frase">Te tocan <b>{{ por_dia|money }} por día</b> hasta el {{ ultimo_dia }}.</p>{% endif %}
         {% if not total_ingresos %}{% if sueldo_viene %}<div class="i2c-sin-ingreso" role="note"><i class="fas fa-circle-info"></i><span><b>Tu sueldo {% if sueldo_viene.tarde %}debía llegar{% else %}llega{% endif %} el {{ sueldo_viene.fecha.day }}</b>{% if sueldo_viene.tarde %}Márcalo cuando llegue y la cifra lo suma.{% else %}Hasta que llegue, la cifra solo resta lo que gastas y pagas.{% endif %}</span><a href="{% url 'ingresos' %}" class="i2c-btn borde">Ver en Ingresos</a></div>{% else %}<div class="i2c-sin-ingreso" role="note"><i class="fas fa-circle-info"></i><span><b>Falta tu ingreso de {{ nombre_mes|lower }}</b>Sin el sueldo, la cifra solo resta lo que gastas y pagas.</span><button type="button" class="i2c-btn borde" data-open="#modalGasto" data-preset-tipo="INGRESO">Anotar ingreso</button></div>{% endif %}{% endif %}
         <div class="i2c-acciones">
           {% if esfera.frase %}<button type="button" class="i2c-btn borde" data-escuchar aria-pressed="false"><i class="fas fa-play" data-escuchar-ico></i><span data-escuchar-txt>Escuchar mi mes</span></button>{% endif %}
           {% if profile.analisis_ia %}<button type="button" class="i2c-btn borde" data-charla-abrir aria-haspopup="dialog"><i class="fas fa-comment-dots"></i>Pregúntame algo</button>{% endif %}
         </div>
       </div>
-      <button type="button" class="i2c-esfera" data-estado="{% if disponible < 0 %}rojo{% else %}{{ esfera.estado }}{% endif %}"{% if esfera.frase %} data-escuchar{% endif %} aria-label="{{ esfera.etiqueta }}. Escuchar el resumen" title="{{ esfera.etiqueta }}"><b class="i2c-onda" aria-hidden="true"></b><b class="i2c-onda" aria-hidden="true"></b><span class="i2c-orbe" aria-hidden="true"><span class="i2c-orbe-giro"><i></i><i></i><i></i></span><span class="i2c-orbe-brillo"></span></span></button>
+      <button type="button" class="i2c-esfera" data-estado="{% if cifra_pasada %}rojo{% else %}{{ esfera.estado }}{% endif %}"{% if esfera.frase %} data-escuchar{% endif %} aria-label="{{ esfera.etiqueta }}. Escuchar el resumen" title="{{ esfera.etiqueta }}"><b class="i2c-onda" aria-hidden="true"></b><b class="i2c-onda" aria-hidden="true"></b><span class="i2c-orbe" aria-hidden="true"><span class="i2c-orbe-giro"><i></i><i></i><i></i></span><span class="i2c-orbe-brillo"></span></span></button>
     </section>
 
     {% if dia_a_dia %}{% with m=dia_a_dia %}
@@ -149,7 +149,7 @@
       <div class="i2c-cab"><h2>Cómo sale la cifra</h2><span>{{ nombre_mes }}</span></div>
       <div class="i2c-cuenta">
         {% for c in cifra_2c %}<div class="i2c-paso {{ c.tono }}"><span class="i2c-paso-etq"><b>{{ c.signo }}</b>{{ c.etiqueta }}</span><span class="i2c-paso-monto">{{ c.monto|money }}</span></div>
-        {% endfor %}<div class="i2c-paso total"><span class="i2c-paso-etq"><b>=</b>{% if disponible >= 0 %}Puedes gastar{% else %}Te pasaste por{% endif %}</span><span class="i2c-paso-monto">{{ disponible_abs|money }}</span></div>
+        {% endfor %}<div class="i2c-paso total"><span class="i2c-paso-etq"><b>=</b>{% if cifra_pasada %}Te pasaste por{% elif cifra_sin_ingreso %}Llevas gastado{% else %}Puedes gastar{% endif %}</span><span class="i2c-paso-monto">{{ disponible_abs|money }}</span></div>
       </div>
     </section>
 
@@ -271,7 +271,7 @@
   </div>
 </div>
 {% if esfera.frase %}
-<div class="i2c-sol" data-sol data-estado="{% if disponible < 0 %}rojo{% else %}{{ esfera.estado }}{% endif %}" aria-hidden="true">
+<div class="i2c-sol" data-sol data-estado="{% if cifra_pasada %}rojo{% else %}{{ esfera.estado }}{% endif %}" aria-hidden="true">
   <div class="i2c-sol-velo" data-sol-cerrar></div>
   <span class="i2c-sol-sombra" aria-hidden="true"></span>
   <div class="i2c-sol-panel" role="dialog" aria-label="Tu mes, en voz alta">

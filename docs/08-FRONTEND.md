@@ -115,7 +115,7 @@ Hay 70 archivos, uno o más por plantilla, con el nombre de la plantilla (`dashb
   - `registro-sw.js` (en `<head>`): registra el *service worker*, recarga al tomar uno nuevo y recarga cuando Safari muestra una página guardada al ir Atrás.
   - `barra-estado.js` (en `<head>`): la clase `con-scroll` de la franja de la barra de estado.
   - `saludo-hora.js`: «Buenos días», «Buenas tardes» o «Buenas noches» según la hora.
-  - `panel-carga.js`: deja que el panel Registrar se cargue al usarlo (lote 190). Al primer toque en un botón que abre `#modalGasto` pide en orden `anotar.js`, `anotar-tope.js` y `panel-anotar.js`, y recién entonces abre el panel con el tipo del botón (llega a `panel-anotar.js` en su `data-preset-tipo`). Con `?registrar=1` o `abrir_panel` los carga al abrir la página. Si otro script abre el panel (por ejemplo `mantener-lugar.js`), los carga igual. También cierra la hoja «¿Qué quieres anotar?».
+  - `panel-carga.js`: deja que el panel Registrar se cargue al usarlo (lote 190). Al primer toque en un botón que abre `#modalGasto` pide en orden `anotar.js`, `anotar-tope.js` y `panel-anotar.js`, y recién entonces abre el panel con el tipo del botón (llega a `panel-anotar.js` en su `data-preset-tipo`). Con `?registrar=1` o `abrir_panel` los carga al abrir la página. Si otro script abre el panel (por ejemplo `mantener-lugar.js`), los carga igual.
   - `panel-anotar.js`: el panel Registrar (tipo, categorías, teclado, «¿Ya la pagaste?»).
   - `tour-arranque.js`: decide si hace falta el recorrido y solo entonces carga `tour.js` (ver más abajo).
 - `recordatorios.js` (solo en Inicio y Perfil, desde el lote 189): el interruptor de Perfil, el permiso del navegador, suscribir o quitar el aparato, «Probar aviso» y la invitación de Inicio, que «Ahora no» esconde en ese aparato (`localStorage`). En un iPhone sin la app instalada explica cómo agregarla.
@@ -153,13 +153,17 @@ Las claves usan el prefijo `finapp.` (por ejemplo, `finapp.pasos.oculto`, la lis
 | *Service worker* | `static/js/sw.js`, servido en `/sw.js` para que controle todo el sitio |
 | Entrada | La app instalada abre `/?fuente=pwa`: sin sesión va directo al acceso, sin pasar por la landing |
 
-Estrategia del *service worker* (versión `v64` en el lote 86; se sube en cada lote que cambia CSS o JS):
+Estrategia del *service worker* (`VERSION` en `sw.js`; se sube en cada lote que cambia algo de `static/`):
 
-- **Navegación:** siempre por la red. Si no hay conexión, muestra una página “Sin conexión” embebida. **Nunca guarda HTML**: una página con datos financieros no queda en la caché del teléfono.
-- **`/static/`:** *stale-while-revalidate*. Sirve lo guardado y actualiza en segundo plano. Los nombres llevan hash (manifiesto de WhiteNoise), así que una versión nueva nunca choca con una vieja.
-- **Al activarse:** borra las cachés `finapp-*` de versiones anteriores, toma control de las pestañas abiertas y las recarga, para que nadie quede con un JavaScript viejo.
+- **Navegación:** siempre por la red. Si no hay conexión, muestra la página «Sin conexión» en papel crema con la esfera, embebida en `sw.js`. **Nunca guarda HTML**: una página con datos financieros no queda en la caché del teléfono.
+- **`.css`, `.js` y `.json` de `/static/`:** primero la red y, si falla, lo guardado (desde el lote 258). Así la app instalada no se queda con una hoja o un script viejo.
+- **Imágenes, letra y lo demás de `/static/`:** lo guardado, mientras se pide de nuevo a la red y se actualiza para la próxima vez.
+- **Al activarse:** borra las cachés `finapp-*` de versiones anteriores y toma control de las pestañas abiertas. `registro-sw.js` recarga la página cuando entra un *service worker* nuevo.
 - **Avisos:** el evento `push` muestra el aviso con título, cuerpo y etiqueta (uno nuevo con la misma etiqueta reemplaza al anterior). Al tocarlo, abre la dirección que trae si es de Fintora, en una pestaña abierta si la hay.
-- **Para forzar una actualización** de algo que no esté en `/static/`, se sube `VERSION`.
+
+### Precarga
+
+`base_2c.html` trae reglas de *Speculation Rules* (lote 197) que precargan, al ir a tocar, los enlaces de la barra lateral, la barra de abajo, el menú de la cuenta, las pestañas de Plan, Tú y Pagos, el mes y, en Inicio, los cuadros de categoría, «Ver todo» y la tarjeta de cuotas. Nunca prerenderiza y deja fuera `/cartola/`. `test_precarga.py` y `test_restos_2c.py` lo revisan.
 
 ## Cómo agregar una pantalla
 
