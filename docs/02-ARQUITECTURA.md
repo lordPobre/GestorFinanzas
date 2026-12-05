@@ -20,7 +20,7 @@ Fintora es un monolito Django que renderiza HTML en el servidor. No hay *framewo
 | Fotos | Pillow: toda foto subida se vuelve a guardar como JPEG de máximo 1024 px, sin EXIF (`fotos.py`) |
 | Servidor | gunicorn 23: 2 workers × 4 hilos, *timeout* de 60 s |
 | Monitoreo | Sentry opcional (`SENTRY_DSN`), sin datos personales |
-| Front-end | CSS propio en capas: `capas.css` (letra y Font Awesome), `fintora-2c.css` y una hoja `*-2c.css` por pantalla, todas dentro de `@layer app`. Letra Familjen Grotesk y Font Awesome servidas localmente. `tema-vidrio.css` sigue en el repositorio sin cargarse |
+| Front-end | CSS propio en capas: `capas.css` (letra y Font Awesome), `fintora-2c.css` y una hoja `*-2c.css` por pantalla, todas dentro de `@layer app`. Letra Familjen Grotesk y Font Awesome servidas localmente. La franja de la barra de estado va en `franja-2c.css` |
 
 ## Estructura del repositorio
 
@@ -183,21 +183,9 @@ Las cuatro funciones con IA (análisis, plan, repetidos y chat de ayuda) pasan p
 
 `static/js/pantallas/plan-simulador.js` corre entero en el navegador con los datos que `plan.armar_plan` ya entrega. Parte de lo que sobra al mes y, mes a mes, suma la cuota de cada compra activa que ya terminó y resta la cuota nueva mientras dure. Verde si alcanza y sigue el plan, ámbar si alcanza pero no para lo apartado en ahorro y deudas, rojo si falta plata.
 
-## Me deben mes a mes
-
-`servicios/me_deben_mes.por_mes(personas, hoy, simbolo)` arma la sección «Mes a mes» de Préstamos → Me deben con los préstamos que la vista ya trajo (`prefetch_related('prestamos__abonos')`). Si no hay préstamos devuelve `None` y la sección no aparece. En Debo no se calcula.
-
-- Son 13 meses: los 6 anteriores (`ATRAS`), el actual y los 6 siguientes (`ADELANTE`).
-- La cuota 1 vence en el mes de la fecha del préstamo, como en `compromiso_del_mes`. La última se ajusta para que la suma dé el monto.
-- Cada abono cuenta en el mes de su fecha.
-- El atraso se calcula: lo que venció hasta el mes anterior menos lo abonado hasta hoy (ver D-32 en [12](12-DECISIONES.md)).
-- «Si pagan al día»: cada cuota llega en su mes y lo atrasado entra en el mes actual. «Según cómo pagan»: a lo que vence cada mes se le aplica la proporción de cuotas que la persona pagó a tiempo, y lo que no paga pasa al mes siguiente.
-- Los pagos únicos no tienen plazo: suman en el saldo, quedan fuera de la proyección y un aviso dice quién debe cuánto sin fecha.
-- El gráfico, el cambio de mes y el detalle del mes los dibuja `me-deben-mes.js` con el JSON de `json_script`.
-
 ## La esfera
 
-En el teléfono, la hoja de Inicio, Cuotas, Me deben, Suscripciones y Metas se baja arrastrando la manilla y detrás aparece la esfera. `servicios/esfera.py` calcula para cada pantalla el estado, el color, la etiqueta, la nota y la frase que se lee en voz alta. La plantilla es `_esfera.html` y el comportamiento, `inicio-esfera.js`.
+`servicios/esfera.py` calcula para Inicio, Cuotas, Me deben, Suscripciones y Metas el estado, el color, la etiqueta, la nota y la frase que se lee en voz alta. En Inicio la esfera va junto a la cifra y «Escuchar mi mes» la lee (`inicio-2c.js`); en el computador, la tarjeta de salud de la barra lateral lee la de cada pantalla (`esfera-escritorio.js`).
 
 | Pantalla | Rojo | Amarillo | Verde |
 | --- | --- | --- | --- |
@@ -209,7 +197,7 @@ En el teléfono, la hoja de Inicio, Cuotas, Me deben, Suscripciones y Metas se b
 
 Metas sin metas, e Inicio sin ingresos, quedan en gris. Los topes de lo que se lee (5 personas, 8 suscripciones, 5 metas) son constantes al inicio de `esfera.py`.
 
-**Al entrar.** La primera visita a Inicio después de iniciar sesión abre con la hoja bajada. `servicios/esfera_bienvenida.py` compara el estado actual con `UserProfile.esfera_estado_visto` y arma el saludo («Buenas tardes, Ana») y el cambio («Tus finanzas siguen sanas», «mejoraron», «cambiaron de estado»). La marca de primera visita la pone `sesiones.py` al entrar. Como el estado visto se guarda en el perfil, la comparación vale aunque se entre desde otro aparato.
+**Al entrar.** `servicios/esfera_bienvenida.py` arma el saludo y el cambio de estado de la primera visita a Inicio después de iniciar sesión, comparando con `UserProfile.esfera_estado_visto`. Desde el 2c ninguna plantilla lo muestra: queda por decidir si vuelve a Inicio o se borra.
 
 **En el computador.** `templatetags/esfera_salud.py` dibuja la esfera en la tarjeta de salud de la barra lateral con los mismos tramos de Inicio, calculados con `resumen_mes`.
 
@@ -218,7 +206,7 @@ Metas sin metas, e Inicio sin ingresos, quedan en gris. Los topes de lo que se l
 Solo habla la voz de ElevenLabs. No hay respaldo en la voz del teléfono: si el audio no llega, la esfera lo dice en pantalla y no habla.
 
 1. Al dibujar la pantalla, `{% voz_firmada %}` firma cada texto (la frase, el cambio de estado y el nombre) con `signing.dumps`, la sal `finanzas.voz` y el id del usuario. Si ElevenLabs no está configurado o la persona apagó la IA, el atributo queda vacío y la esfera no ofrece hablar.
-2. Cuando la esfera se abre, `inicio-esfera.js` pide el audio por adelantado a `/inicio/voz/` con los textos firmados y el saludo según la hora del teléfono.
+2. Al tocar «Escuchar mi mes» o la tarjeta de salud, `inicio-2c.js` o `esfera-escritorio.js` pide el audio a `/inicio/voz/` con los textos firmados.
 3. `views/voz.hablar` rechaza los textos sin firma, de otro usuario o con más de 24 horas. Solo acepta los saludos «Buenos días», «Buenas tardes» y «Buenas noches». Tiene un tope de 40 audios por hora por persona.
 4. `voz.sintetizar` llama a la API de ElevenLabs y guarda el MP3 en la caché 6 horas, con una clave que incluye voz, modelo y texto. La misma frase no se paga dos veces.
 5. Al tocar, el audio suena. Si todavía no llegó, el script reproduce un silencio generado en el navegador dentro del mismo toque, porque el iPhone solo deja sonar audio que arranca en un toque. Cuando el audio llega, suena en ese mismo reproductor.

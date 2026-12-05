@@ -4,7 +4,6 @@ from datetime import date
 from django.urls import reverse
 
 from .. import fechas
-from ..dinero import suma
 from ..models import Deuda, GastoPendiente, Prestamo, Suscripcion, Transaccion
 
 
@@ -117,24 +116,3 @@ def pendientes_del_mes(usuario, year, month, deudas=None):
         it['atrasado'] = not it['pagado'] and it['fecha'] < hoy
     items.sort(key=lambda x: (x['pagado'], not x['atrasado'], x['fecha']))
     return items
-
-def calendario_del_mes(year, month, hoy, eventos_por_dia):
-    calendario_datos = []
-    for semana in calendar.monthcalendar(year, month):
-        fila = []
-        for dia in semana:
-            if dia == 0:
-                fila.append(None)
-            else:
-                eventos = eventos_por_dia.get(dia, [])
-                fila.append({
-                    'numero': dia,
-                    'es_hoy': (dia == hoy.day and month == hoy.month and year == hoy.year),
-                    'eventos': eventos,
-                    'tiene_pagos': bool(eventos),
-                    'todo_pagado': bool(eventos) and all(e['estado'] == 'pagado' for e in eventos),
-                    'total_dia': suma(e['monto'] for e in eventos),
-                })
-        calendario_datos.append(fila)
-    dias_con_pago = [d for semana in calendario_datos for d in semana if d and d['tiene_pagos']]
-    return calendario_datos, dias_con_pago

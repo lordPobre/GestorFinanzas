@@ -1,0 +1,56 @@
+{% extends 'finanzas/base_2c.html' %}
+{% load humanize %}
+{% block title %}Sesiones abiertas · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-laptop"></i></span>
+        <div>
+          <h1 class="modal-title">Sesiones abiertas</h1>
+          <div class="modal-sub">Tu cuenta está abierta en {{ sesiones|length }} aparato{{ sesiones|length|pluralize:"s" }}.</div>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}#seguridad" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+    <div class="seg2c-cuerpo">
+      <div class="f2c-aviso ambar">
+        <span class="f2c-aviso-icono"><i class="fas fa-shield-halved"></i></span>
+        <span class="f2c-txt"><b>Cada aparato donde tu cuenta está abierta</b><span>Cambiar la contraseña no cierra las sesiones que ya estaban abiertas. Si te quedaste dentro en un computador prestado, ciérralo desde acá y queda fuera en el acto.</span></span>
+      </div>
+
+      <div class="f2c-lista">
+        {% for s in sesiones %}
+        <div class="f2c-fila">
+          <span class="f2c-ficha{% if s.es_actual %} verde{% endif %}"><i class="fas {{ s.icono }}"></i></span>
+          <span class="f2c-txt"><b>{{ s.aparato }}{% if s.es_actual %} <span class="sec-badge verde">Esta sesión</span>{% endif %}</b><span>{% if s.es_actual %}Desde acá estás leyendo esto{% else %}Visto {{ s.ultima_vez|naturaltime }}{% endif %}{% if s.ip %} · {{ s.ip }}{% endif %} · abierta {{ s.creada|naturaltime }}</span></span>
+          {% if not s.es_actual %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="sesion" value="{{ s.pk }}">
+            <button type="submit" class="f2c-btn borde chico">Cerrar</button>
+          </form>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="f2c-fila"><span class="f2c-txt"><span>No hay ninguna sesión registrada todavía.</span></span></div>
+        {% endfor %}
+      </div>
+
+      {% if sesiones|length > 1 %}
+      <form method="post" class="seg2c-caja">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="cerrar_todas">
+        <span class="f2c-txt"><b>Cerrar todas las demás</b><span>Esta sesión sigue abierta. Las otras tendrán que entrar de nuevo.</span></span>
+        <button type="submit" class="f2c-btn rojo chico">Cerrar las demás</button>
+      </form>
+      {% endif %}
+
+      <p class="seg2c-nota">La hora de «visto» se refresca cada {{ minutos_refresco }} minutos de uso, no en cada pantalla: así la lista no cuesta una escritura por clic. Las sesiones caducan solas a las 8 horas sin actividad.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

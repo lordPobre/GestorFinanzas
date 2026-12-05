@@ -11,68 +11,69 @@
 
 | Base | Quién la usa | Qué trae |
 | --- | --- | --- |
-| `finanzas/base.html` | Todas las pantallas con sesión | Barra lateral, barra superior, barra inferior en el teléfono con botón central “Registrar”, panel de registro rápido, avisos, confirmación de acciones destructivas, franja de *staging*, *meta tags* de app instalable y registro del *service worker* |
-| `registration/auth_base.html` | Acceso, registro, recuperar, restablecer, verificar | Panel de marca a la izquierda (arriba en el teléfono) y tarjeta con el formulario |
-| `finanzas/legal_base.html` | Privacidad, términos y seguridad | Cabecera con versión, pestañas Privacidad / Términos / Seguridad, índice fijo y tarjeta de contacto |
-| `finanzas/landing.html` | La página pública | Autónoma: hero con el teléfono que recorre cuatro pantallas en loop, la cifra, la esfera, funciones con pestañas, privacidad con la boleta y las notas de seguridad, preguntas frecuentes, ayuda, chat y cierre con redes y derechos reservados |
-| `error_base.html` | `400`, `403`, `403_csrf`, `404` y `500` | Fondo oscuro con el brillo ámbar, sin depender de la sesión ni de la base |
-| `finanzas/onboarding.html` | Bienvenida | Autónoma, por pasos |
+| `finanzas/base_2c.html` | Todas las pantallas con sesión | Barra lateral de 248 px con la tarjeta de salud, encabezado con el título, el mes y la campana, barra de abajo flotante con «Anotar» en el teléfono, hoja Anotar, avisos, confirmación de acciones destructivas, franja de *staging*, *meta tags* de app instalable y registro del *service worker* |
+| `registration/auth_base_2c.html` y `registration/login_2c.html` | Entrar, crear cuenta, recuperar, restablecer y verificar | La marca arriba y la tarjeta con el formulario; Entrar con huella o Face ID en el teléfono |
+| `finanzas/legal_base_2c.html` | Privacidad, términos y seguridad | Cabecera con versión, pestañas Privacidad / Términos / Seguridad, índice fijo y tarjeta de contacto |
+| `finanzas/landing_2c.html` | La página pública | Autónoma, con el teléfono de ejemplo, la esfera, preguntas frecuentes, ayuda y chat |
+| `error_base.html` | `400`, `403`, `403_csrf`, `404` y `500` | Papel crema con la esfera del color del problema, sin depender de la sesión ni de la base |
+| `finanzas/onboarding_2c.html` | Bienvenida | Autónoma, por pasos |
 
-Parciales que usan varias pantallas: `_esfera.html` (la esfera y su texto), `_consentimiento.html` (aviso de cookies) y `_evento.html` (evento de registro).
+Las vistas piden los nombres de siempre (`finanzas/base.html`, `finanzas/perfil.html`, `registration/login.html`…) y `plantillas_2c.Cargador` los cambia por su versión `_2c` según `plantillas_2c.PLANTILLAS`.
 
-Hay además los correos (`correo_*.html` y `.txt`): HTML con estilos en línea y tablas, pensado para clientes de correo, siempre acompañado de su versión en texto plano. Usan el diseño oscuro de la app, 480 px de ancho y una cabecera que es una sola imagen (`static/img/correo-cabecera.png`) adjunta en línea con CID de Resend, así se ve igual en Gmail. Los enlaces se arman con `{% url_sitio %}` (`templatetags/correo_marca.py`). Los avisos de seguridad (aparato nuevo, cambio de correo, registro repetido) son solo texto.
+Parciales que usan varias pantallas: `_navegacion.html` (el menú, con `{% menu %}`), `_campana.html`, `_mes_topbar.html`, `_mes_elegir.html` y `_mes_modal.html` (elegir el mes), `_pagos_pestanas.html`, `_marca.html` (logo de un comercio), `_esfera_preguntas.html` (la conversación con la esfera), `_consentimiento.html` (aviso de cookies) y `_evento.html` (evento de registro).
 
-Filtros de plantilla (`templatetags/moneda.py`): `money` (con símbolo y los decimales de la moneda del usuario), `money_signed`, `money_corto` (“$1,2 M”), `pct` y `a_json`.
+Hay además los correos (`correo_*.html` y `.txt`): HTML con estilos en línea y tablas, pensado para clientes de correo, siempre acompañado de su versión en texto plano. Usan el papel crema del 2c, 480 px de ancho y una cabecera que es una sola imagen (`static/img/correo-cabecera.png`) adjunta en línea con CID de Resend, así se ve igual en Gmail. Los enlaces se arman con `{% url_sitio %}` (`templatetags/correo_marca.py`).
 
-## CSS (`static/css/finapp.css`)
+Filtros de plantilla (`templatetags/moneda.py`): `money` (con símbolo y los decimales de la moneda del usuario), `money_signed`, `money_corto` (“$1,2 M”), `pct` y `a_json`. Los del 2c están en `templatetags/f2c.py`.
 
-La base es `finapp.css`, de unos 165 KB, ordenada por secciones. El índice con el selector donde empieza cada sección está en `docs/ESTILOS.md`, que se mantiene como anexo. La regla es que los estilos nuevos van en la sección de su pantalla, no al final.
+## CSS
 
-Encima se cargan, en este orden:
+Cada hoja propia va entera dentro de `@layer app` (lo revisa `test_capas_css.py`). `capas.css` declara el orden `vendor, app, ajustes` y mete la letra y Font Awesome en `vendor`, así una regla gana por especificidad y no por el orden de carga. Con CSP no hay estilos en línea: todo va en clases.
 
-| Archivo | Qué trae |
-| --- | --- |
-| `tema-vidrio.css` | El tema en vidrio de todas las pantallas con sesión y de acceso. Se carga después de `finapp.css` y gana sobre él |
-| `encabezado.css` | La etiqueta del grupo del menú sobre cada título y la pastilla del saludo con el cielo animado |
-| `inicio-esfera.css`, `salud-esfera.css` | La esfera en el teléfono y en la barra lateral |
-| `plan-proyeccion.css`, `perfil.css`, `categorias.css`, `cartola.css`, `prestamos-acciones.css` | Ajustes de una pantalla. Se cargan después de `tema-vidrio.css` para ganarle en el teléfono |
-| `landing-telefono.css`, `landing-esfera.css` | El teléfono animado y la sección de la esfera de la portada |
+| Archivo | Dónde se carga | Qué trae |
+| --- | --- | --- |
+| `capas.css` | Primero, en todas las bases | Orden de las capas, Familjen Grotesk y Font Awesome, servidas localmente |
+| `fintora-2c.css` | Todas las bases | Tokens, base, barra lateral, encabezado, barra de abajo, hojas, avisos y transiciones entre pantallas |
+| `heredadas-2c.css` | `base_2c.html` | Piezas compartidas que vienen de antes del 2c (`.sec-*`, filas deslizables, modales, códigos de respaldo) vestidas en 2c |
+| `franja-2c.css` | `base_2c.html`, acceso, legales y landing | La franja de la barra de estado (ver abajo) |
+| `formularios-2c.css`, `dialogos-2c.css`, `anotar-2c.css`, `revisar-2c.css`, `tour-2c.css`, `borrar-mes-2c.css`, `vida-2c.css` | `base_2c.html` | Formularios en tarjeta, diálogos, la hoja Anotar, Revisar cartola, el recorrido, borrar el mes y el computador |
+| `esfera-preguntas.css` | `base_2c.html`, solo con la IA activada | La conversación con la esfera |
+| `inicio-2c.css`, `pagos-2c.css`, `cuotas-2c.css`, `suscripciones-2c.css`, `prestamos-2c.css`, `ingresos-2c.css`, `plan-2c.css`, `secciones-2c.css`, `indicadores-2c.css`, `repetidos-2c.css`, `mes-elegir.css`, `cartola.css`, `plan-proyeccion.css`, `saldo-futuro.css` | En el `extra_head` de su plantilla | Una pantalla o una pieza de varias |
+| `landing-2c.css`, `legal-2c.css`, `acceso-2c.css`, `bienvenida-2c.css`, `errores.css`, `consentimiento.css` | Las páginas que no usan `base_2c.html` | La portada, las legales, el acceso, la bienvenida, los errores y el aviso de cookies |
 
-Las hojas por pantalla se piden con `?v=<lote>` para que el navegador no use una copia vieja.
+`test_limpieza_2c.py` revisa que cada hoja de `static/css/` se cargue en alguna plantilla y que cada hoja pedida exista.
 
-**No tocar:** en `tema-vidrio.css`, dentro de `@media (max-width: 720px)`, las reglas `body:not(:has(.auth))::after` y `html.con-scroll body:not(:has(.auth))::after` (la franja de la barra de estado que aparece solo al hacer scroll, desde el lote 29). La clase `con-scroll` la pone `barra-estado.js`.
+**No tocar:** la franja de la barra de estado. En `franja-2c.css`, dentro de `@media (max-width: 900px)`, `html.f2c body::after` (fija, de alto `env(safe-area-inset-top)`, con `opacity: 0` y transición) y `html.f2c.con-scroll body::after { opacity: 1; }`: la franja aparece solo al hacer scroll, para que arriba del todo el fondo se vea completo (desde el lote 29). La clase `con-scroll` la pone `barra-estado.js`. Hasta el lote 297 la regla del diseño anterior seguía en `tema-vidrio.css`, que se borró en el lote 298.
 
-### Tokens (`:root`)
+### Tokens (`html.f2c` en `fintora-2c.css`)
 
 | Grupo | Variables |
 | --- | --- |
-| Fondos | `--bg` #191919 · `--bg-elev` #212121 · `--surface` #383838 · `--surface-2` · `--surface-3` |
-| Líneas | `--line` (blanco 7 %) · `--line-fuerte` (13 %) |
-| Acento | `--amber` #ffaa2c · `--amber-claro` · `--amber-oscuro` #f09000 · `--amber-tenue` · `--amber-borde` · `--tinta-ambar` #1a1200 (texto sobre ámbar) |
-| Estados | `--green` #53d258 (entra, pagado, seguro) · `--coral` #e25c5c (sale, atrasado) · `--blue` · cada uno con `-tenue` y `-borde` |
-| Texto | `--text-primary` #f5f5f5 · `--text-secondary` (72 %) · `--text-muted` (58 %) · `--text-tenue` (42 %) |
-| Radios | `--r-sm`, `--r-md`, `--r-lg`, `--r-xl` y la píldora. Las auditorías visuales (lotes 56 a 66) pasaron todos los radios a estos tokens |
-| Texto de error | `--coral-texto`: coral legible sobre fondo oscuro |
+| Fondos | `--bg` #F3EFE7 (papel) · `--surface` y `--bg-elev` #FBF8F2 · `--surface-2` #ECE6DA · `--surface-3` #E1D9CA |
+| Líneas | `--line` (tinta al 8 %) · `--line-fuerte` (16 %) |
+| Texto | `--text-primary` #1E1A15 · `--text-secondary` (75 %) · `--text-muted` (68 %) · `--text-tenue` (45 %) |
+| Estados | `--green` #0F7B5F · `--coral` #C2412D · `--amarillo` #C98A1B · `--blue` #2F4F86, con `-tenue`, `-borde` y `-texto` donde hace falta |
+| Heredados | `--amber`, `--purple` y `--orange` apuntan a la tinta (#1E1A15) y `--tinta-ambar` al papel, para las reglas de `heredadas-2c.css` |
+| Radios | `--r-sm` 12 px · `--r-md` 16 px · `--r-lg` 22 px · `--r-xl` 26 px |
+| Sombras | `--sombra-flota` · `--sombra-modal` |
 | Movimiento | `--ease-out` · `--ease-spring` |
 
-Tipografía: Manrope para todo el texto y JetBrains Mono para cifras que se comparan (montos en tablas, números de cuota).
+Tipografía: Familjen Grotesk para todo, también las cifras (`--mono` apunta a ella).
 
 ### Prefijos por zona
 
-`.lp-` landing · `.legal-` páginas legales · `.auth-` acceso · `.ob-` bienvenida · `.tour-` recorrido · `.cartola-` importar · `.deuda-` cuotas · `.subs-` suscripciones · `.prestamo-` me deben · `.pm-` me deben mes a mes · `.ia-` análisis con IA.
+`.f2c-` base · `.i2c-` Inicio · `.p2c-` Pagos · `.c2c-` Cuotas · `.s2c-` Suscripciones · `.pr2c-` Préstamos · `.pl2c-` Plan · `.ca2c-` y `.ct2c-` Categorías · `.rv2c-` Revisar cartola · `.seg2c-` Seguridad y encuesta · `.l2c-` landing · `.lg2c-` legales · `.ac2c-` acceso. Las clases sin prefijo (`.sec-*`, `.swipe`, `.modal-*`) son piezas de antes del 2c que siguen en uso.
 
 ### Teléfono
 
-- Hay dos cortes: `@media (max-width: 1000px)` (la barra lateral pasa a barra inferior) y `(max-width: 720px)`. La landing y las legales usan 900 px.
-- Se respetan las áreas seguras (`env(safe-area-inset-*)`), la barra de estado translúcida en iPhone y objetivos táctiles de 44 px como mínimo. En pantallas táctiles sin mouse, lo que en el computador aparece al pasar el mouse se ve siempre.
-- Letra de 12 px como mínimo en todas las pantallas.
-- Los ajustes de teléfono de varias pantallas están juntos en la sección de la barra inferior. Moverlos puede cambiar qué regla gana (ver `docs/ESTILOS.md` y D12).
+- Cortes: `@media (max-width: 1000px)` (la barra lateral pasa a barra de abajo) y `(max-width: 720px)`. La landing, las legales y el acceso usan 900 px.
+- Se respetan las áreas seguras (`env(safe-area-inset-*)`), la barra de estado `black-translucent` en la app instalada y objetivos táctiles de 44 px. En pantallas táctiles sin mouse, lo que en el computador aparece al pasar el mouse se ve siempre.
 
 ### Accesibilidad
 
 - Foco visible en todos los controles.
-- `prefers-reduced-motion` apaga las animaciones de la landing, del recorrido, del chat, del cielo del saludo y de los anillos de las metas.
-- El contraste del texto sobre el fondo oscuro y sobre el ámbar se revisó en el lote 12.
+- `prefers-reduced-motion` apaga las transiciones entre pantallas y las animaciones.
+- Lo que falta (botones bajo 44 px, letra de 10 y 11 px, texto tenue) está en el punto 4 de la revisión visual de `RUTA.md`.
 
 ## JavaScript
 
@@ -82,7 +83,7 @@ Tipografía: Manrope para todo el texto y JetBrains Mono para cifras que se comp
 
 ### Global: `static/js/finapp.js`
 
-Se carga en `base.html`. Marca `window.__finappJsCargado`, para no inicializar dos veces.
+Se carga en `base_2c.html`, `auth_base_2c.html` y `login_2c.html`. Marca `window.__finappJsCargado`, para no inicializar dos veces.
 
 | Función | Qué hace |
 | --- | --- |
@@ -94,23 +95,22 @@ Se carga en `base.html`. Marca `window.__finappJsCargado`, para no inicializar d
 
 ### Por pantalla: `static/js/pantallas/*.js`
 
-Hay 66 archivos, uno o más por plantilla, con el nombre de la plantilla (`dashboard.js`, `deudas.js`, `revisar-cartola.js`…). Los que terminan en `-2`, `-3`, etc. son bloques distintos de la misma plantilla que se separaron al sacar los `<script>` en línea (lote 4). Casos destacados:
+Hay 70 archivos, uno o más por plantilla, con el nombre de la plantilla (`dashboard.js`, `deudas.js`, `revisar-cartola.js`…). Los que terminan en `-2`, `-3`, etc. son bloques distintos de la misma plantilla que se separaron al sacar los `<script>` en línea (lote 4). Casos destacados:
 
-- `dashboard.js` y `estadisticas.js`: gráficos con Chart.js, con formato chileno y cifras cortas en pantallas angostas.
+- `dashboard.js`: gráficos con Chart.js, con formato chileno y cifras cortas en pantallas angostas.
 - `analisis-2.js`: pide la interpretación a `/analisis/ia/` y la pinta con `textContent`.
 - `revisar-cartola.js`: totales en vivo al marcar o desmarcar filas, y mostrar u ocultar las opciones de cuotas y “me deben”.
 - `verificar.js`: seis casillas para el código, con pegado y avance automático.
 - `landing.js`: teléfono animado, pestañas, aparición al bajar y chat de ayuda.
 - `legal.js`: índice construido desde las secciones y marca de la sección actual.
-- `inicio-cifra.js`: los botones Gastos, Ingresos y Puedes gastar del Inicio.
 - `inicio-movimientos.js`: filtros, sumas y títulos de día de la lista de movimientos.
 - `plan-simulador.js`: el simulador de cuotas del Plan.
 - `plan-proyeccion.js`: los gráficos del fondo para imprevistos y del depósito a plazo.
-- `inicio-esfera.js`: la hoja que se baja, la esfera, el saludo al entrar y la voz (ver [02](02-ARQUITECTURA.md#la-voz-de-la-esfera)). Deja `window.finappEsfera` para el tour.
+- `inicio-2c.js`: «Escuchar mi mes» en Inicio, con las palabras que se iluminan mientras habla (ver [02](02-ARQUITECTURA.md#la-voz-de-la-esfera)).
+- `esfera-escritorio.js`: la tarjeta de salud de la barra lateral lee el resumen de la pantalla.
 - `saludo-cielo.js`: el sol o la luna del saludo según la hora, actualizado cada minuto.
-- `me-deben-mes.js`: la sección «Mes a mes» de Me deben. Barras, cambio de mes con flechas, toque o teclado, y el detalle del mes elegido (ver [02](02-ARQUITECTURA.md#me-deben-mes-a-mes)).
 - `categorias-2.js`: porcentaje y barra de cada categoría.
-- Los de `base.html`, con nombre por lo que hacen (lote 189; antes `base.js` a `base-5.js`):
+- Los de `base_2c.html`, con nombre por lo que hacen (lote 189; antes `base.js` a `base-5.js`):
   - `modales-temprano.js` (en `<head>`): abre y cierra los modales mientras `finapp.js` no ha cargado, y esconde la lista de primeros pasos si se ocultó.
   - `registro-sw.js` (en `<head>`): registra el *service worker*, recarga al tomar uno nuevo y recarga cuando Safari muestra una página guardada al ir Atrás.
   - `barra-estado.js` (en `<head>`): la clase `con-scroll` de la franja de la barra de estado.
@@ -165,7 +165,7 @@ Estrategia del *service worker* (versión `v64` en el lote 86; se sube en cada l
 
 1. La vista en `finanzas/views/<tema>.py`, con `@login_required` y `context.update(contadores(request.user))`.
 2. La ruta en `urls.py` con el estilo `/<recurso>/<id>/<acción>/`.
-3. La plantilla extendiendo `finanzas/base.html`, con `{% block title %}… · Fintora{% endblock %}`.
-4. Los estilos en su sección de `finapp.css` o en una hoja propia que se carga después de `tema-vidrio.css`, con los tokens y sin colores escritos a mano. Actualizar `docs/ESTILOS.md` si es una sección nueva. Subir la versión de `sw.js`.
+3. La plantilla `<pantalla>_2c.html` extendiendo `finanzas/base_2c.html`, con `{% block title %}… · Fintora{% endblock %}`.
+4. Los estilos en una hoja `<pantalla>-2c.css` dentro de `@layer app`, cargada en el `extra_head` de la plantilla, con los tokens de `fintora-2c.css`. Subir la versión de `sw.js`.
 5. El script en `static/js/pantallas/<plantilla>.js`, cargado con `<script src="{% static … %}" nonce="{{ csp_nonce }}">`. Nada de `onclick=` en el HTML: la CSP lo bloquea.
 6. Si la pantalla tiene un paso en el recorrido, agregar `data-tour` y el paso en `tour.js`.

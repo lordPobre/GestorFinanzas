@@ -47,6 +47,7 @@ class ActividadCuentaTests(TestCase):
         self.assertIn('Contraseña incorrecta', cuerpo)
         self.assertIn('Acceso bloqueado por intentos', cuerpo)
         self.assertIn('¿Fuiste tú en todos los intentos fallidos?', cuerpo)
+        self.assertIn('<span class="seg2c-chip-rojo"><b>2</b>intentos fallidos</span>', cuerpo)
 
     def test_no_muestra_intentos_de_antes_de_crear_la_cuenta(self):
         auditoria.registrar('acceso_fallido', referencia='ana', detalle='contraseña')
@@ -67,7 +68,8 @@ class ActividadCuentaTests(TestCase):
         auditoria.registrar('acceso', usuario=self.ana, detalle='google')
         auditoria.registrar('acceso', usuario=self.ana, detalle='face_id_o_huella')
         cuerpo = self._cuerpo()
-        self.assertIn('<span class="sec-monto">2</span>', cuerpo)
+        self.assertIn('<span><b>2</b>entradas a tu cuenta</span>', cuerpo)
+        self.assertNotIn('seg2c-chip-rojo', cuerpo)
         self.assertIn('Con Google', cuerpo)
         self.assertIn('Con Face ID o huella', cuerpo)
 

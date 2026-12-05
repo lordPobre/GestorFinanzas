@@ -1,0 +1,146 @@
+{% extends 'finanzas/base_2c.html' %}
+{% load static %}
+{% block title %}Encuesta · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-comment-dots"></i></span>
+        <div>
+          <h1 class="modal-title">Danos tu opinión</h1>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+
+    <div class="encuesta">
+      <form method="post" action="{% url 'encuesta' %}" id="formEncuesta" novalidate>
+        {% csrf_token %}
+
+        <div class="encuesta-cab">
+          <span class="label" data-contador>Encuesta</span>
+          <button type="button" class="encuesta-omitir" data-omitir hidden>Omitir</button>
+        </div>
+        <div class="progress-bar encuesta-progreso"><div class="progress-fill" data-progreso></div></div>
+
+        {% if error %}
+        <div class="badge badge-coral abajo-18">Faltan respuestas obligatorias: facilidad, secciones y recomendación.</div>
+        {% endif %}
+
+        <section class="encuesta-paso" data-paso>
+          <h2 class="encuesta-titulo">Cuéntanos un poco de ti</h2>
+          <p class="hint">Nos sirve para comparar respuestas entre usuarios nuevos y antiguos.</p>
+          <div class="encuesta-cuerpo">
+            <div class="encuesta-grupo">
+              <div class="label">¿Hace cuánto usas la app?</div>
+              <div class="chips">
+                {% for o in antiguedades %}<label class="chip"><input type="radio" name="antiguedad" value="{{ o }}">{{ o }}</label>{% endfor %}
+              </div>
+            </div>
+            <div class="encuesta-grupo">
+              <div class="label">¿Cada cuánto la abres?</div>
+              <div class="chips">
+                {% for o in frecuencias %}<label class="chip"><input type="radio" name="frecuencia" value="{{ o }}">{{ o }}</label>{% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="encuesta-paso" data-paso data-obligatoria="facilidad">
+          <h2 class="encuesta-titulo">¿Qué tan fácil te resulta usar la app?</h2>
+          <p class="hint">Piensa en tareas del día a día: registrar un gasto, pagar una cuota, revisar el mes.</p>
+          <div class="encuesta-cuerpo">
+            <div class="encuesta-escala cols-5">
+              {% for v in escala5 %}<label class="chip"><input type="radio" name="facilidad" value="{{ v }}">{{ v }}</label>{% endfor %}
+            </div>
+            <div class="encuesta-extremos"><span>Muy difícil</span><span>Muy fácil</span></div>
+          </div>
+        </section>
+
+        <section class="encuesta-paso" data-paso data-obligatoria="secciones">
+          <h2 class="encuesta-titulo">¿Qué secciones usas más?</h2>
+          <p class="hint">Elige todas las que quieras.</p>
+          <div class="encuesta-cuerpo">
+            <div class="chips">
+              {% for i, s in secciones %}<label class="chip"><input type="checkbox" name="secciones" value="{{ s }}">{{ s }}</label>{% endfor %}
+            </div>
+          </div>
+        </section>
+
+        <section class="encuesta-paso" data-paso data-notas>
+          <h2 class="encuesta-titulo">¿Qué tan conforme estás con cada una?</h2>
+          <p class="hint">Solo las que marcaste. 1 es nada conforme y 5 muy conforme.</p>
+          <div class="encuesta-cuerpo encuesta-filas">
+            {% for i, s in secciones %}
+            <div class="encuesta-fila" data-seccion="{{ s }}">
+              <div class="encuesta-fila-nombre">{{ s }}</div>
+              <div class="encuesta-escala cols-5">
+                {% for v in escala5 %}<label class="chip" aria-label="{{ s }}: {{ v }} de 5"><input type="radio" name="nota_{{ i }}" value="{{ v }}">{{ v }}</label>{% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+            <div class="encuesta-fila">
+              <span></span>
+              <div class="encuesta-extremos arriba-0"><span>Nada conforme</span><span>Muy conforme</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="encuesta-paso" data-paso>
+          <h2 class="encuesta-titulo">¿Qué es lo que más te gusta de la app?</h2>
+          <p class="hint">Una función, una pantalla o algo que te ahorra tiempo.</p>
+          <div class="encuesta-cuerpo"><textarea name="gusta" rows="5" maxlength="2000" placeholder="Ej. ver de un vistazo cuánto me queda del mes"></textarea></div>
+        </section>
+
+        <section class="encuesta-paso" data-paso>
+          <h2 class="encuesta-titulo">¿Qué no te acomoda o te ha costado?</h2>
+          <p class="hint">Algo confuso, lento o que no funcionó como esperabas.</p>
+          <div class="encuesta-cuerpo"><textarea name="molesta" rows="5" maxlength="2000" placeholder="Ej. no encontré dónde editar una suscripción"></textarea></div>
+        </section>
+
+        <section class="encuesta-paso" data-paso>
+          <h2 class="encuesta-titulo">¿Qué le agregarías?</h2>
+          <p class="hint">Algo que hoy haces fuera de la app o que te gustaría poder ver.</p>
+          <div class="encuesta-cuerpo"><textarea name="agregar" rows="5" maxlength="2000" placeholder="Ej. recordatorios antes de que venza una cuota"></textarea></div>
+        </section>
+
+        <section class="encuesta-paso" data-paso>
+          <h2 class="encuesta-titulo">¿Qué le sacarías o simplificarías?</h2>
+          <p class="hint">Algo que sobra, que no usas o que estorba.</p>
+          <div class="encuesta-cuerpo"><textarea name="sacar" rows="5" maxlength="2000" placeholder="Ej. hay demasiadas cifras en el inicio"></textarea></div>
+        </section>
+
+        <section class="encuesta-paso" data-paso data-obligatoria="recomienda">
+          <h2 class="encuesta-titulo">¿Qué tan probable es que recomiendes la app?</h2>
+          <p class="hint">A un amigo o familiar que quiera ordenar sus finanzas.</p>
+          <div class="encuesta-cuerpo">
+            <div class="encuesta-escala cols-11">
+              {% for v in escala10 %}<label class="chip"><input type="radio" name="recomienda" value="{{ v }}">{{ v }}</label>{% endfor %}
+            </div>
+            <div class="encuesta-extremos"><span>Nada probable</span><span>Muy probable</span></div>
+          </div>
+        </section>
+
+        <section class="encuesta-paso" data-paso>
+          <h2 class="encuesta-titulo" data-razon-titulo>¿Qué te faltó para darnos un 10?</h2>
+          <p class="hint">Con una frase basta.</p>
+          <div class="encuesta-cuerpo"><textarea name="razon" rows="5" maxlength="2000" placeholder="Ej. me gustaría poder exportar mis movimientos"></textarea></div>
+        </section>
+
+        <div class="encuesta-nav">
+          <button type="button" class="f2c-btn borde" data-atras hidden>Atrás</button>
+          <button type="button" class="f2c-btn encuesta-principal" data-siguiente hidden>Siguiente</button>
+          <button type="submit" class="f2c-btn encuesta-principal" data-enviar>Enviar respuestas</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/pantallas/encuesta.js' %}" nonce="{{ csp_nonce }}"></script>
+{% endblock %}

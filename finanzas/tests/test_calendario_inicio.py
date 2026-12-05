@@ -4,9 +4,9 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 
-from ..models import Deuda, GastoPendiente, MetaAhorro, PagoCuota
+from ..models import Deuda, MetaAhorro, PagoCuota
 
 
 class CalendarioInicioTests(TestCase):
@@ -27,54 +27,19 @@ class CalendarioInicioTests(TestCase):
     def _inicio(self):
         return self.client.get(reverse('dashboard')).content.decode()
 
-    def _calendario(self, **params):
-        return self.client.get(reverse('inicio_calendario'), params)
-
     def test_inicio_no_trae_el_calendario(self):
         html = self._inicio()
         self.assertNotIn('class="cal-day', html)
         self.assertNotIn('id="dia10"', html)
         self.assertNotIn('Ya pagados', html)
+        self.assertNotIn('modalCalendario', html)
 
     def test_inicio_ya_no_lleva_los_modales_de_aporte(self):
         html = self._inicio()
         self.assertNotIn(f'id="meta{self.meta.pk}"', html)
         self.assertNotIn(reverse('aportar_meta', args=[self.meta.pk]), html)
 
-    def test_el_calendario_trae_los_dias_y_los_pagados(self):
-        respuesta = self._calendario(year=self.hoy.year, month=self.hoy.month)
-        self.assertEqual(respuesta.status_code, 200)
-        self.assertEqual(respuesta['Cache-Control'], 'no-store')
-        html = respuesta.content.decode()
-        self.assertIn('data-calendario-caja', html)
-        self.assertIn('class="cal-day', html)
-        self.assertIn('data-open="#dia10"', html)
-        self.assertIn('id="dia10"', html)
-        self.assertIn('id="dia20"', html)
-        self.assertIn(reverse('pagar_cuota', args=[self.deuda.pk]), html)
-        self.assertIn('Ya pagados', html)
-        self.assertIn('Celular', html)
-        self.assertNotIn('<html', html)
-
-    def test_lleva_las_cuentas_de_otros_meses(self):
-        GastoPendiente.objects.create(usuario=self.ana, nombre='Luz', monto=Decimal('23000'),
-                                      fecha_vencimiento=self.hoy.replace(day=1))
-        html = self._calendario().content.decode()
-        self.assertIn('Cuentas de otros meses', html)
-        self.assertIn('Luz', html)
-
-    def test_un_mes_invalido_muestra_el_actual(self):
-        html = self._calendario(year='x', month='13').content.decode()
-        self.assertIn('id="dia10"', html)
-
-    def test_no_muestra_lo_de_otra_persona(self):
-        beto = User.objects.create_user('beto', 'beto@ejemplo.cl', 'clave-larga-2')
-        Deuda.objects.create(usuario=beto, acreedor='Ajeno', monto_total=Decimal('30000'),
-                             cuotas_totales=3, fecha_inicio=self.hoy.replace(day=5))
-        self.assertNotIn('Ajeno', self._calendario().content.decode())
-
-    def test_sin_sesion_pide_entrar(self):
-        self.client.logout()
-        respuesta = self._calendario()
-        self.assertEqual(respuesta.status_code, 302)
-        self.assertIn('/login/', respuesta['Location'])
+    def test_la_ruta_del_calendario_ya_no_existe(self):
+        with self.assertRaises(NoReverseMatch):
+            reverse('inicio_calendario')
+        self.assertEqual(self.client.get('/inicio/calendario/').status_code, 404)

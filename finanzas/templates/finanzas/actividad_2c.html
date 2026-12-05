@@ -1,0 +1,62 @@
+{% extends 'finanzas/base_2c.html' %}
+{% block title %}Actividad de la cuenta · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-clock-rotate-left"></i></span>
+        <div>
+          <h1 class="modal-title">Actividad de la cuenta</h1>
+          <div class="modal-sub">Últimos {{ dias_mostrados }} días</div>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}#seguridad" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+    <div class="seg2c-cuerpo">
+      <span class="f2c-chips">
+        <span><b>{{ accesos }}</b>entrada{{ accesos|pluralize:"s" }} a tu cuenta</span>
+        {% if fallidos %}<span class="seg2c-chip-rojo"><b>{{ fallidos }}</b>intento{{ fallidos|pluralize:"s" }} fallido{{ fallidos|pluralize:"s" }}</span>{% endif %}
+      </span>
+
+      <div class="f2c-aviso {% if fallidos %}rojo{% else %}ambar{% endif %}">
+        <span class="f2c-aviso-icono"><i class="fas {% if fallidos %}fa-triangle-exclamation{% else %}fa-shield-halved{% endif %}"></i></span>
+        <div class="f2c-txt">
+          {% if fallidos %}
+          <b>¿Fuiste tú en todos los intentos fallidos?</b>
+          <span>Si no reconoces alguno, cambia la contraseña, cierra las otras sesiones y activa la verificación en dos pasos.</span>
+          {% else %}
+          <b>Cada entrada y cada cambio de seguridad</b>
+          <span>Si ves algo que no reconoces, cambia la contraseña y cierra las otras sesiones.</span>
+          {% endif %}
+          <div class="seg2c-acciones">
+            <a href="{% url 'perfil' %}#seguridad" class="f2c-btn borde chico">Cambiar contraseña</a>
+            <a href="{% url 'sesiones_activas' %}" class="f2c-btn borde chico">Sesiones abiertas</a>
+            {% if not user.segundo_factor.activo %}<a href="{% url 'configurar_2fa' %}" class="f2c-btn borde chico">Activar dos pasos</a>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% for dia in dias %}
+      <div class="seg2c-dia">
+        <div class="f2c-grupo-titulo">{% if dia.hoy %}Hoy{% elif dia.ayer %}Ayer{% else %}{{ dia.fecha|date:"l j \d\e F" }}{% endif %}</div>
+        <div class="f2c-lista">
+          {% for f in dia.filas %}
+          <div class="f2c-fila">
+            <span class="icon-tile {{ f.color }}"><i class="fas {{ f.icono }}"></i></span>
+            <span class="f2c-txt"><b>{{ f.titulo }}{% if f.alerta %} <span class="sec-badge rojo">Fallido</span>{% endif %}</b><span>{{ f.cuando|time:"H:i" }}{% if f.nota %} · {{ f.nota }}{% endif %}{% if f.aparato %} · {{ f.aparato }}{% endif %}{% if f.ip %} · {{ f.ip }}{% endif %}</span></span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="f2c-lista"><div class="f2c-fila"><span class="f2c-txt"><span>No hay actividad en los últimos {{ dias_mostrados }} días.</span></span></div></div>
+      {% endfor %}
+
+      <p class="seg2c-nota">Acá ves los últimos {{ dias_mostrados }} días. El registro se guarda {{ meses_conservacion }} meses y después se borra solo. La dirección IP y el aparato son los que informó el navegador: si entras desde el celular, la dirección puede cambiar varias veces al día.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,31 +1,26 @@
-{% extends 'finanzas/base.html' %}
+{% extends 'finanzas/base_2c.html' %}
 {% load static %}
 {% block title %}Verificación en dos pasos · Fintora{% endblock %}
-{% block topbar_sub %}Protege tu cuenta{% endblock %}
-
+{% block pestanas %}{% endblock %}
 
 {% block content %}
-<div class="sec-top centrado">
-  <a href="{% url 'perfil' %}#seguridad" class="sec-volver" aria-label="Volver"><i class="fas fa-chevron-left"></i></a>
-  <h1 class="sec-titulo">Dos pasos</h1>
-  <span class="sec-hueco" aria-hidden="true"></span>
-</div>
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-mobile-screen-button"></i></span>
+        <div>
+          <h1 class="modal-title">Dos pasos</h1>
+          <div class="modal-sub"><span class="sec-badge {% if factor.activo %}verde{% else %}ambar{% endif %}">{% if factor.activo %}Activa{% else %}Recomendado{% endif %}</span></div>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}#seguridad" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
 
-<section class="sec-hero fo-hero tfa-hero">
-  <span class="fo-icono tfa-icono {% if factor.activo %}verde{% else %}ambar{% endif %}"><i class="fas fa-mobile-screen-button"></i><span class="tfa-icono-sello"><i class="fas fa-{% if factor.activo %}check{% else %}lock{% endif %}"></i></span></span>
-  <div class="sec-chips">{% if factor.activo %}<span class="chip-vidrio al-dia">Activa</span>{% else %}<span class="chip-vidrio">Recomendado</span>{% endif %}</div>
-</section>
-
-<section class="sec-hoja fo-hoja fo-form fo-ambar">
-<div class="fo-cuerpo">
-
+    <div class="seg2c-cuerpo">
   {% if factor.activo %}
-  
-
   <div class="tfa-activa">
-    <span class="tfa-escudo">
-      <i class="fas fa-shield-halved"></i>
-    </span>
+    <span class="tfa-escudo"><i class="fas fa-shield-halved"></i></span>
     <div>
       <div class="txt-15 peso-700 abajo-6">Tu cuenta está protegida</div>
       <div class="txt-13 tinta-sec linea-155">
@@ -48,29 +43,18 @@
         {% if codigos_restantes < 3 %}<span class="tinta-coral">Conviene generar otros.</span>{% endif %}
       </div>
     </div>
-    <button class="btn btn-soft btn-sm" data-open="#modalRegenerar">Generar nuevos</button>
+    <button type="button" class="f2c-btn borde chico" data-open="#modalRegenerar">Generar nuevos</button>
   </div>
 
-  <button class="btn btn-glass btn-block tinta-coral" data-open="#modalDesactivar">
-    <i class="fas fa-shield-xmark ico-11"></i>Desactivar verificación en dos pasos
-  </button>
+  <button type="button" class="c2c-eliminar" data-open="#modalDesactivar"><i class="fas fa-shield-xmark"></i>Desactivar verificación en dos pasos</button>
 
   {% else %}
-  
-  <div class="glass card abajo-4 fila-13 alinear-inicio">
-    <span class="icono-aviso ambar txt-14">
-      <i class="fas fa-shield-halved"></i>
-    </span>
-    <div>
-      <div class="row-title abajo-3">Verificación en dos pasos</div>
-      <div class="row-meta">
-        Una contraseña robada deja de bastar: al entrar pediremos también un código
-        que solo existe en tu teléfono y cambia cada 30 segundos.
-      </div>
-    </div>
+  <div class="f2c-aviso ambar">
+    <span class="f2c-aviso-icono"><i class="fas fa-shield-halved"></i></span>
+    <span class="f2c-txt"><b>Verificación en dos pasos</b><span>Una contraseña robada deja de bastar: al entrar pediremos también un código que solo existe en tu teléfono y cambia cada 30 segundos.</span></span>
   </div>
 
-  <div class="tfa-paso abajo-12">
+  <div class="tfa-paso">
     <span class="tfa-numero">1</span>
     <div>
       <div class="tfa-paso-titulo">Instala una app de autenticación</div>
@@ -81,7 +65,7 @@
     </div>
   </div>
 
-  <div class="tfa-paso abajo-12">
+  <div class="tfa-paso">
     <span class="tfa-numero">2</span>
     <div class="flex-1 ancho-min-0">
       <div class="tfa-paso-titulo">Escanea este código</div>
@@ -134,13 +118,14 @@
                inputmode="numeric" autocomplete="one-time-code"
                maxlength="6" pattern="[0-9]{6}" placeholder="000000" required
                class="tfa-codigo">
-        <button type="submit" class="btn btn-purple btn-block">Activar protección</button>
+        <button type="submit" class="c2c-guardar">Activar protección</button>
       </form>
     </div>
   </div>
   {% endif %}
+    </div>
+  </section>
 </div>
-</section>
 {% endblock %}
 
 {% block modals %}
@@ -151,26 +136,18 @@
         <div class="modal-title">¿Desactivar la protección?</div>
         <div class="modal-sub">Tu cuenta quedará solo con contraseña.</div>
       </div>
-      <button class="modal-close" data-close>✕</button>
+      <button class="modal-close" data-close aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
     </div>
-    <form method="post">
+    <form method="post" class="c2c-form">
       {% csrf_token %}
       <input type="hidden" name="accion" value="desactivar">
       {% if tiene_password %}
-      <div class="field">
-        <label class="label" for="pwDesactivar">Confirma con tu contraseña</label>
-        <input type="password" name="password" id="pwDesactivar" required autocomplete="current-password">
-      </div>
+      <label class="c2c-campo" for="pwDesactivar"><span>Confirma con tu contraseña</span><input type="password" name="password" id="pwDesactivar" required autocomplete="current-password"></label>
       {% else %}
-      <div class="field">
-        <label class="label" for="codDesactivar">Confirma con el código de tu app</label>
-        <input type="text" name="codigo" id="codDesactivar" inputmode="numeric" autocomplete="one-time-code"
-               maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
-      </div>
+      <label class="c2c-campo" for="codDesactivar"><span>Confirma con el código de tu app</span><input type="text" name="codigo" id="codDesactivar" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>
       {% endif %}
-      <button type="submit" class="btn btn-block btn-coral-lleno">
-        Desactivar
-      </button>
+      <button type="submit" class="f2c-btn ancho seg2c-peligro">Desactivar</button>
     </form>
   </div>
 </div>
@@ -182,24 +159,18 @@
         <div class="modal-title">Generar códigos nuevos</div>
         <div class="modal-sub">Los actuales dejarán de servir.</div>
       </div>
-      <button class="modal-close" data-close>✕</button>
+      <button class="modal-close" data-close aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
     </div>
-    <form method="post">
+    <form method="post" class="c2c-form">
       {% csrf_token %}
       <input type="hidden" name="accion" value="regenerar">
       {% if tiene_password %}
-      <div class="field">
-        <label class="label" for="pwRegenerar">Confirma con tu contraseña</label>
-        <input type="password" name="password" id="pwRegenerar" required autocomplete="current-password">
-      </div>
+      <label class="c2c-campo" for="pwRegenerar"><span>Confirma con tu contraseña</span><input type="password" name="password" id="pwRegenerar" required autocomplete="current-password"></label>
       {% else %}
-      <div class="field">
-        <label class="label" for="codRegenerar">Confirma con el código de tu app</label>
-        <input type="text" name="codigo" id="codRegenerar" inputmode="numeric" autocomplete="one-time-code"
-               maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
-      </div>
+      <label class="c2c-campo" for="codRegenerar"><span>Confirma con el código de tu app</span><input type="text" name="codigo" id="codRegenerar" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>
       {% endif %}
-      <button type="submit" class="btn btn-purple btn-block">Generar</button>
+      <button type="submit" class="c2c-guardar">Generar</button>
     </form>
   </div>
 </div>

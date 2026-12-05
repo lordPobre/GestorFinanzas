@@ -12,7 +12,7 @@ from .. import fechas
 from ..dinero import redondear, suma
 from .. import encuesta as encuesta_mod
 from .. import legal, push
-from ..models import Deuda, GastoPendiente, MetaAhorro, Presupuesto, Transaccion
+from ..models import Deuda, MetaAhorro, Presupuesto, Transaccion
 from ..servicios.cuotas import proyecciones_deuda_activas
 from ..servicios.esfera import estado_esfera
 from ..servicios.esfera_bienvenida import bienvenida_esfera
@@ -20,7 +20,7 @@ from ..servicios.ingreso_fijo import por_recibir
 from ..servicios.inicio_2c import datos_inicio_2c
 from ..servicios.mes import MESES_LARGOS, nombre_mes_es, resumen_mes, salud_financiera
 from ..servicios.panel import insights_panel, primeros_pasos, serie_seis_meses
-from ..servicios.pendientes import calendario_del_mes, pendientes_del_mes
+from ..servicios.pendientes import pendientes_del_mes
 from ..servicios.ritmo import ritmo_del_mes
 from ..servicios.suscripciones import generar_cobros_suscripciones
 from ..templatetags.moneda import SIN_DECIMALES
@@ -60,31 +60,6 @@ def _mes_pedido(request, hoy):
     except ValueError:
         return hoy.year, hoy.month
     return year, month
-
-
-@login_required(login_url='/login/')
-def calendario_inicio(request):
-    hoy = fechas.hoy()
-    year, month = _mes_pedido(request, hoy)
-    r = resumen_mes(request.user, year, month)
-    todas_las_deudas = list(Deuda.objects.filter(usuario=request.user).prefetch_related('pagos'))
-    calendario_datos, dias_con_pago = calendario_del_mes(year, month, hoy, r['eventos'])
-    pagos_mes = pendientes_del_mes(request.user, year, month, todas_las_deudas)
-    sin_pagar = [i for i in pagos_mes if not i['pagado']]
-    plata = _plata(simbolo_de(request.user))
-    respuesta = render(request, 'finanzas/_inicio_calendario.html', {
-        'nombre_mes': nombre_mes_es(year, month),
-        'year': year, 'month': month,
-        'dias_semana': ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
-        'calendario': calendario_datos,
-        'dias_con_pago': dias_con_pago,
-        'pendientes': pagos_mes,
-        'monto_sin_pagar': plata(suma(i['monto'] for i in sin_pagar)),
-        'monto_ya_pagado': plata(suma(i['monto'] for i in pagos_mes if i['pagado'])),
-        'gastos_pendientes': GastoPendiente.objects.filter(usuario=request.user, pagado=False),
-    })
-    respuesta['Cache-Control'] = 'no-store'
-    return respuesta
 
 
 def _movimientos_del_mes(usuario, year, month):

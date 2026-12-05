@@ -72,7 +72,7 @@ Lo que queda por mejorar y lo que se resolvió: la entrega de arreglos del 28 de
 | --- | --- | --- |
 | D6 · La IA y el correo dentro de la petición | Cola `django-q2` sobre la base, con el servicio `Cola`: correo, análisis, plan y preguntas a la esfera | 183 a 185, 205 |
 | D9 · La cartola dentro de la petición | Se lee en un hilo del proceso web, 2 a la vez, con «Leyendo tu cartola…». Con IA, en partes de 5.000 caracteres en paralelo, y la pantalla espera hasta 5 minutos | 213, 280 |
-| D12 · `finapp.css` y `tema-vidrio.css` decidían por orden de carga | Capas de cascada y, con el 2c, `fintora-2c.css` y una hoja por pantalla en `@layer app`. `finapp.css` y las hojas viejas se borraron | 168, 169, 247, 276 |
+| D12 · `finapp.css` y `tema-vidrio.css` decidían por orden de carga | Capas de cascada y, con el 2c, `fintora-2c.css` y una hoja por pantalla en `@layer app`. `finapp.css` y las hojas viejas se borraron en el 276 y `tema-vidrio.css` en el 298 | 168, 169, 247, 276, 298 |
 | D16 · La voz dependía del plan gratuito de ElevenLabs | DPA de ElevenLabs en `legal/dpa/` desde el 24 de noviembre, anotado en `docs/07` y en el registro de tratamientos | 287 |
 | Montos con `float` | `Decimal` en el mes, Inicio, la esfera, Estadísticas y el plan, con `redondear()` | 200, 201 |
 | Inicio hacía 97 consultas | Sin cálculos que no se muestran, calendario y movimientos al abrirlos, y un tope con `assertNumQueries` (59 y 41 desde el lote 286) | 192, 194 a 196 |

@@ -34,7 +34,7 @@ Documentos operativos que se actualizan con el uso y se leen en el momento:
 | [RESPALDOS.md](RESPALDOS.md) | Configuración del respaldo, restauración y registro del simulacro mensual |
 | [STAGING.md](STAGING.md) | Cómo montar y usar el entorno de pruebas |
 | [CARTOLAS-COBERTURA.md](CARTOLAS-COBERTURA.md) | Estado de cada emisor de cartolas |
-| [ESTILOS.md](ESTILOS.md) | Índice de secciones de `finapp.css`. Las hojas que se cargan encima están en el capítulo 08 |
+| [ESTILOS.md](ESTILOS.md) | Dirección visual: color, letra, superficies y movimiento. Las hojas del 2c están en el capítulo 08 |
 | [AUDITORIA-SEGURIDAD.md](AUDITORIA-SEGURIDAD.md), [AUDITORIA-CUMPLIMIENTO-2026.md](AUDITORIA-CUMPLIMIENTO-2026.md) | Auditorías de septiembre de 2026, conservadas como evidencia fechada. No se reescriben: lo que siga abierto está en el capítulo 13 |
 
 ## Por dónde empezar según quién eres
