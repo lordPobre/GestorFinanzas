@@ -180,6 +180,9 @@
 .tu2c-prot-barra i { flex: 1; height: 6px; border-radius: 999px; background: rgba(30, 26, 21, .12); }
 .tu2c-prot-barra i.on { background: #0D6E55; }
 
+.ct2c-top { align-items: center; }
+.ct2c-top .f2c-titulo-tel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct2c-top .mes-tel { margin-left: auto; padding-left: 8px; }
 .ct2c-cab { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .ct2c-cab .f2c-sub { margin: 0; max-width: 560px; }
 .ct2c .ct-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
