@@ -4,14 +4,7 @@
   if (!script || !modal) return;
   var d = script.dataset;
   var nonce = script.nonce || '';
-  var hoja = document.getElementById('modalAnotar');
   var estado = 'nada';
-
-  if (hoja) {
-    hoja.addEventListener('click', function (e) {
-      if (e.target.closest('[data-open]')) hoja.classList.remove('open');
-    });
-  }
 
   function poner(src, datos, luego) {
     var s = document.createElement('script');
@@ -42,7 +35,6 @@
     if (!boton) return;
     e.preventDefault();
     e.stopPropagation();
-    if (hoja && boton.closest('#modalAnotar')) hoja.classList.remove('open');
     cargar(boton.getAttribute('data-preset-tipo'), false, function () {
       if (window.finappOpen) window.finappOpen('#modalGasto');
     });

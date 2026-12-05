@@ -7,9 +7,9 @@ const RUTAS = { anotar: '/a.js', tope: '/t.js', panel: '/p.js', marcas: '/m.json
 function montar({ abrir = false } = {}) {
   const documento = crearDocumento(`
 <div class="modal-overlay" id="modalGasto"></div>
-<div class="modal-overlay open" id="modalAnotar"><button id="enHoja" data-open="#modalGasto" data-preset-tipo="INGRESO"></button></div>
+<button id="ingreso" data-open="#modalGasto" data-preset-tipo="INGRESO"></button>
 <button id="gasto" data-open="#modalGasto" data-preset-tipo="EGRESO"></button>
-<button id="otro" data-open="#modalMas"></button>`, { ...RUTAS, ...(abrir ? { abrirPanel: '1' } : {}) });
+<button id="otro" data-open="#modalAvisos"></button>`, { ...RUTAS, ...(abrir ? { abrirPanel: '1' } : {}) });
   const abiertos = [];
   let observador = null;
   const ventana = {
@@ -58,10 +58,9 @@ test('tocar varias veces mientras carga no repite nada', () => {
   assert.equal(abiertos.length, 1);
 });
 
-test('el botón de la hoja pasa el ingreso y cierra la hoja', () => {
+test('el botón de ingreso pasa el tipo al panel', () => {
   const { documento, scripts, terminar } = montar();
-  documento.getElementById('enHoja').click();
-  assert.equal(documento.getElementById('modalAnotar').classList.contains('open'), false);
+  documento.getElementById('ingreso').click();
   terminar();
   assert.equal(scripts()[2].dataset.presetTipo, 'INGRESO');
 });

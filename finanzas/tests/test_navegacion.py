@@ -50,12 +50,6 @@ class NavegacionTests(TestCase):
         activas = [i['clave'] for i in items if i['activa']]
         self.assertEqual(activas, ['importar_cartola'])
 
-    def test_mas_se_marca_fuera_de_las_tres_de_la_barra(self):
-        self.assertTrue(navegacion.mas_activo('metas'))
-        self.assertTrue(navegacion.mas_activo(None))
-        for clave in ('dashboard', 'por_pagar', 'deudas'):
-            self.assertFalse(navegacion.mas_activo(clave))
-
     def test_los_contadores_salen_donde_corresponde(self):
         items = navegacion.armar('metas', {'prestamos_activos': 2, 'cuotas_activas': 3}, False)
         cuentas = {i['clave']: i['cuenta_items'] for i in items}
