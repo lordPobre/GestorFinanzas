@@ -1,6 +1,6 @@
 {% extends 'finanzas/base.html' %}
 {% load static %}
-{% block title %}Verificación en dos pasos · FinApp{% endblock %}
+{% block title %}Verificación en dos pasos · Fintora{% endblock %}
 {% block topbar_sub %}Protege tu cuenta{% endblock %}
 
 
@@ -85,10 +85,11 @@
     <span class="tfa-numero">2</span>
     <div class="flex-1 ancho-min-0">
       <div class="tfa-paso-titulo">Escanea este código</div>
-      <div class="tfa-paso-sub abajo-15">
+      <div class="tfa-paso-sub">
         Desde la app, con la cámara.
       </div>
-
+    </div>
+    <div class="tfa-paso-cuerpo">
       {% if qr_svg %}
             <div class="tfa-qr">
         {{ qr_svg|safe }}
@@ -121,10 +122,11 @@
     <span class="tfa-numero">3</span>
     <div class="flex-1 ancho-min-0">
       <div class="tfa-paso-titulo">Escribe el código que aparece</div>
-      <div class="tfa-paso-sub abajo-15">
+      <div class="tfa-paso-sub">
         Seis dígitos. Cambian cada 30 segundos.
       </div>
-
+    </div>
+    <div class="tfa-paso-cuerpo">
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="accion" value="activar">
