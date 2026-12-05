@@ -1,12 +1,13 @@
 @layer app {
 html.pasos-ocultos [data-pasos] { display: none !important; }
 
-.i2c-saludo { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.i2c-saludo b { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
-.i2c-saludo-icono { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: #F2EAD3; color: #7A5A12; }
+.i2c-saludo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.i2c-saludo-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.i2c-saludo b { font-size: 21px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.i2c-saludo-icono { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: #F2EAD3; color: #7A5A12; }
 .i2c-saludo[data-tono="tarde"] .i2c-saludo-icono { background: #F5E1D6; color: #A4482A; }
 .i2c-saludo[data-tono="noche"] .i2c-saludo-icono { background: #EAE2F0; color: #5B3F7A; }
-.i2c-saludo-fecha { font-size: 15px; font-weight: 500; color: rgba(30, 26, 21, .68); }
+.i2c-saludo-fecha { font-size: 13px; line-height: 1.2; font-weight: 600; letter-spacing: .01em; color: rgba(30, 26, 21, .68); }
 .i2c-caja > .i2c-movs-dia:first-child + .i2c-fila { border-top: none; }
 
 .t-verde { --suave: #E1EDE3; --medio: #A9CBB3; --tinta: #1F6B3F; }

@@ -88,7 +88,7 @@
   <div class="i2c-col">
     <section class="i2c-hero" data-tour="saldo" data-estado="{% if cifra_pasada %}rojo{% else %}{{ esfera.estado }}{% endif %}">
       <div class="i2c-cifra">
-        {% saludo_hora as sal %}<div class="i2c-saludo" data-saludo-caja data-tono="{{ sal.tono }}"><span class="i2c-saludo-icono" aria-hidden="true"><i class="fas {{ sal.icono }}" data-saludo-icono></i></span><b><span data-saludo>{{ sal.texto }}</span>{% with n=profile.nombre_display|default:user.username|nombre_corto %}{% if n %}, {{ n }}{% endif %}{% endwith %}</b>{% now "l j \d\e F" as hoy_txt %}<span class="i2c-saludo-fecha">{{ hoy_txt|capfirst }}</span></div>
+        {% saludo_hora as sal %}{% now "l j \d\e F" as hoy_txt %}<div class="i2c-saludo" data-saludo-caja data-tono="{{ sal.tono }}"><span class="i2c-saludo-icono" aria-hidden="true"><i class="fas {{ sal.icono }}" data-saludo-icono></i></span><span class="i2c-saludo-txt"><span class="i2c-saludo-fecha">{{ hoy_txt|capfirst }}</span><b><span data-saludo>{{ sal.texto }}</span>{% with n=profile.nombre_display|default:user.username|nombre_corto %}{% if n %}, {{ n }}{% endif %}{% endwith %}</b></span></div>
         <span class="i2c-etq">{% if cifra_pasada %}Te pasaste por{% elif cifra_sin_ingreso %}Llevas gastado{% else %}Puedes gastar{% endif %}</span>
         <span class="i2c-monto{% if cifra_pasada %} negativo{% endif %}" data-cuenta="{{ disponible_abs|unlocalize }}">{{ disponible_abs|money }}</span>
         {% if cifra_pasada %}<p class="i2c-frase">Gastaste más de lo que entró.</p>{% elif es_mes_actual and not cifra_sin_ingreso %}<p class="i2c-frase">Te tocan <b>{{ por_dia|money }} por día</b> hasta el {{ ultimo_dia }}.</p>{% endif %}
