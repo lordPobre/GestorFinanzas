@@ -47,9 +47,9 @@
 
 .p2c-vacio { margin: 0; font-size: 14px; font-weight: 500; color: rgba(30, 26, 21, .68); }
 .p2c-vacio-grande { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 24px; border-radius: 20px; background: #FBF8F2; text-align: center; }
-.p2c-vacio-grande i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #E1EDE3; color: #0D6E55; font-size: 18px; }
-.p2c-vacio-grande b { font-size: 15px; }
-.p2c-vacio-grande span { max-width: 360px; font-size: 15px; font-weight: 500; color: rgba(30, 26, 21, .7); }
+.p2c-vacio-grande > i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #E1EDE3; color: #0D6E55; font-size: 18px; }
+.p2c-vacio-grande > b { font-size: 15px; }
+.p2c-vacio-grande > span { max-width: 360px; font-size: 15px; font-weight: 500; color: rgba(30, 26, 21, .7); }
 
 .p2c-resumen { order: -1; display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 24px; background: #FBF8F2; border: 1px solid rgba(30, 26, 21, .06); }
 .p2c-etq { font-size: 15px; font-weight: 500; color: rgba(30, 26, 21, .68); }

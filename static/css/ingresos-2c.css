@@ -69,8 +69,11 @@ a.ig2c-mes:focus-visible .ig2c-celda { box-shadow: 0 0 0 2px #F3EFE7, 0 0 0 4px 
 
 .ig2c-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 20px; background: #E1EDE3; font-size: 14px; font-weight: 500; line-height: 1.45; color: rgba(30, 26, 21, .8); }
 .ig2c-pie > span { min-width: 0; text-wrap: pretty; }
-.ig2c-nuevo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 6px; padding: 0 22px; border: none; border-radius: 999px; background: #1E1A15; color: #F3EFE7; font-size: 15px; font-weight: 700; cursor: pointer; }
-.ig2c-nuevo i { font-size: 12px; }
+.ig2c-nuevo { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-top: 10px; padding: 0 24px 0 14px; border: none; border-radius: 999px; background: #1E1A15; color: #F3EFE7; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.ig2c-nuevo i { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(243, 239, 231, .14); color: #F3EFE7; font-size: 12px; }
+.ig2c-nuevo:hover { background: #000; }
+.ig2c-nuevo:active { transform: scale(.98); }
+.ig2c-nuevo:focus-visible { outline: 2px solid #0F7B5F; outline-offset: 3px; }
 .ig2c-vacio i.fa-briefcase { background: #E1EDE3; color: #1F6B3F; }
 
 .ig2c-form { display: flex; flex-direction: column; gap: 18px; }
