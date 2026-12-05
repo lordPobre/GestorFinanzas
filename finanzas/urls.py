@@ -45,7 +45,6 @@ urlpatterns = [
     path('esfera/preguntar/', vistas_preguntas.preguntar, name='esfera_preguntar'),
     path('esfera/preguntar/tarea/', vistas_preguntas.tarea_pregunta, name='esfera_pregunta_tarea'),
     path('esfera/preguntar/voz/', vistas_preguntas.oir, name='esfera_oir'),
-    path('inicio/calendario/', vistas_panel.calendario_inicio, name='inicio_calendario'),
     path('inicio/movimientos/', vistas_panel.movimientos_inicio, name='inicio_movimientos'),
     path('inicio/proyeccion/', vistas_proyeccion.proyeccion_inicio, name='inicio_proyeccion'),
     path('ayuda/contacto/', landing.ayuda_contacto, name='ayuda_contacto'),

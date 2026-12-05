@@ -1,6 +1,6 @@
 
 
-const VERSION = 'v149';
+const VERSION = 'v151';
 const CACHE_ESTATICOS = `finapp-estaticos-${VERSION}`;
 
 const ORIGENES_CACHEABLES = [];

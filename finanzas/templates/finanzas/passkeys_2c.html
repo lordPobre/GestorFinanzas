@@ -1,0 +1,75 @@
+{% extends 'finanzas/base_2c.html' %}
+{% load humanize static %}
+{% block title %}Face ID o huella · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-fingerprint"></i></span>
+        <div>
+          <h1 class="modal-title">Face ID o huella</h1>
+          <div class="modal-sub">{% if passkeys %}{{ passkeys|length }} dispositivo{{ passkeys|length|pluralize:"s" }}{% else %}Sin dispositivos{% endif %}</div>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}#seguridad" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+    <div class="seg2c-cuerpo">
+      <div class="f2c-aviso ambar">
+        <span class="f2c-aviso-icono"><i class="fas fa-fingerprint"></i></span>
+        <span class="f2c-txt"><b>Entra sin escribir la contraseña</b><span>Tu teléfono o tablet revisa tu cara o tu huella y le confirma a Fintora que eres tú. Tu cara y tu huella nunca salen del dispositivo. Si no te reconoce, entras con contraseña{% if tiene_2fa %} y el código de verificación{% endif %}.</span></span>
+      </div>
+
+      {% if not tiene_2fa %}
+      <a href="{% url 'configurar_2fa' %}" class="seg2c-caja seg2c-enlace">
+        <span class="f2c-ficha rojo"><i class="fas fa-shield-halved"></i></span>
+        <span class="f2c-txt"><b>Activa también la verificación en dos pasos</b><span>Si Face ID o la huella fallan, hoy basta la contraseña para entrar. Con el código, la contraseña sola no alcanza.</span></span>
+        <i class="fas fa-chevron-right f2c-flecha"></i>
+      </a>
+      {% endif %}
+
+      {% if passkeys %}
+      <div class="f2c-lista">
+        {% for p in passkeys %}
+        <div class="f2c-fila">
+          <span class="f2c-ficha verde"><i class="fas fa-fingerprint"></i></span>
+          <span class="f2c-txt"><b>{{ p.nombre }}</b><span>Vinculado {{ p.creada|naturaltime }} · {% if p.ultimo_uso %}último uso {{ p.ultimo_uso|naturaltime }}{% else %}sin usar todavía{% endif %}</span></span>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="eliminar">
+            <input type="hidden" name="id" value="{{ p.pk }}">
+            <button type="submit" class="f2c-btn borde chico">Quitar</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="f2c-aviso azul" data-solo-pc>
+        <span class="f2c-aviso-icono"><i class="fas fa-mobile-screen"></i></span>
+        <span class="f2c-txt"><b>Se activa desde tu celular o tablet</b><span>Abre Fintora en el teléfono o la tablet, entra a Mi perfil, pestaña Seguridad, y vincúlalo ahí. En el computador entras con tu contraseña{% if tiene_2fa %} y el código{% endif %}.{% if passkeys %} Desde aquí puedes quitar los que ya vinculaste.{% endif %}</span></span>
+      </div>
+
+      <form id="formPasskey" class="c2c-form seg2c-caja seg2c-columna" data-spot data-solo-movil>
+        {% csrf_token %}
+        <span class="f2c-txt"><b>{% if passkeys %}Vincular otro dispositivo{% else %}Vincular este dispositivo{% endif %}</b><span>Hazlo desde el teléfono o la tablet con que quieres entrar. Te pedirá tu cara o tu huella para confirmar.</span></span>
+        <p id="sinSoporte" class="seg2c-nota" hidden>Este navegador no permite entrar con Face ID o huella. Prueba desde Safari en iPhone o iPad, o Chrome en Android.</p>
+        <label class="c2c-campo" for="nombrePasskey"><span>Nombre del dispositivo</span><input type="text" id="nombrePasskey" maxlength="60" value="{{ nombre_sugerido }}" autocomplete="off"></label>
+        {% if pide_password %}
+        <label class="c2c-campo" for="passPasskey"><span>Tu contraseña actual</span><input type="password" id="passPasskey" autocomplete="current-password" placeholder="••••••••" required></label>
+        {% endif %}
+        <div id="avisoPasskey" role="status" hidden class="aviso-coral"></div>
+        <button type="submit" id="btnPasskey" class="f2c-btn ancho"><i class="fas fa-fingerprint"></i>Vincular con Face ID o huella</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/dispositivo.js' %}" nonce="{{ csp_nonce }}"></script>
+<script type="module" src="{% static 'js/passkeys.js' %}" nonce="{{ csp_nonce }}"></script>
+<script type="module" data-js="passkeys" src="{% static 'js/pantallas/passkeys.js' %}" nonce="{{ csp_nonce }}" data-url-opciones="{% url 'passkey_registro_opciones' %}" data-url-verificar="{% url 'passkey_registro_verificar' %}"></script>
+{% endblock %}

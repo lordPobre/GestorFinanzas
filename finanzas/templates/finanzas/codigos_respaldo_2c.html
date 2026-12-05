@@ -1,0 +1,50 @@
+{% extends 'finanzas/base_2c.html' %}
+{% load static %}
+{% block title %}Códigos de respaldo · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-{% if recien_creados %}circle-check{% else %}key{% endif %}"></i></span>
+        <div>
+          <h1 class="modal-title">Códigos de respaldo</h1>
+          <div class="modal-sub">{% if recien_creados %}Listo, tu cuenta está protegida{% else %}Códigos nuevos{% endif %}</div>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+
+    <div class="seg2c-cuerpo">
+      <p class="seg2c-nota">Guarda estos códigos. Son la única forma de entrar si pierdes el teléfono.</p>
+
+      <div class="aviso-2fa">
+        <i class="fas fa-triangle-exclamation"></i>
+        <div>Esta es la única vez que los verás. Cópialos ahora.</div>
+      </div>
+
+      <div class="codigos-grid" id="listaCodigos">
+        {% for c in codigos %}<span class="codigo-respaldo">{{ c }}</span>{% endfor %}
+      </div>
+
+      <div class="seg2c-acciones">
+        <button type="button" class="f2c-btn borde" id="btnCopiar"><i class="fas fa-copy"></i>Copiar todos</button>
+        <button type="button" class="f2c-btn borde" id="btnDescargar"><i class="fas fa-download"></i>Descargar</button>
+      </div>
+
+      <label class="confirmo-2fa">
+        <input type="checkbox" id="confirmo">
+        <span>Ya los guardé en un lugar seguro</span>
+      </label>
+
+      <a href="{% url 'perfil' %}" class="f2c-btn ancho" id="btnListo">Continuar</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/pantallas/codigos-respaldo.js' %}" nonce="{{ csp_nonce }}"></script>
+{% endblock %}

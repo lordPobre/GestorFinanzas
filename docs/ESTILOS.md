@@ -12,11 +12,11 @@ Esta guía decide cuándo va cada una de las tres estéticas que hoy conviven (v
 
 ## 2. Color
 
-Los tokens viven en `static/css/finapp.css` y `static/css/tema-vidrio.css` (este último manda).
+Los tokens viven en `static/css/fintora-2c.css`, en `html.f2c`. El detalle está en [08](08-FRONTEND.md#tokens-htmlf2c-en-fintora-2ccss).
 
 | Papel | Token | Uso |
 |---|---|---|
-| Fondo | `--bg` `#151412`, `--bg-elev`, `--surface` | Pantalla, tarjetas mate, campos |
+| Fondo | `--bg` `#F3EFE7`, `--bg-elev`, `--surface` | Pantalla, tarjetas, campos |
 | Líneas | `--line`, `--line-fuerte` | Bordes y separadores |
 | Texto | `--text-primary`, `--text-secondary`, `--text-muted`, `--text-tenue` | En ese orden de importancia. `--text-tenue` nunca para texto que haya que leer |
 | Acción | `--amber`, `--amber-claro`, `--tinta-ambar` | Botón principal, elemento activo del menú, enlaces. Un solo botón ámbar por vista |
@@ -27,12 +27,11 @@ Los tokens viven en `static/css/finapp.css` y `static/css/tema-vidrio.css` (este
 
 El ámbar dice «toca aquí» y los colores de estado dicen «así vas». No se mezclan: un botón no es verde porque el mes vaya bien, y un estado no se pinta ámbar.
 
-El color del título y de la esfera sigue el estado del mes (`--titulo` en `titulos.css`, `data-estado` en `salud-esfera.css` e `inicio-esfera.css`). Gris (`neutro`) cuando no hay datos o cuando la esfera no puede responder.
+El color del título y de la esfera sigue el estado del mes (`--titulo` en `fintora-2c.css` y `data-estado` en la esfera de Inicio y en la tarjeta de salud de la barra lateral). Gris (`neutro`) cuando no hay datos o cuando la esfera no puede responder.
 
 ## 3. Tipografía
 
-- **Manrope** para todo: 500 y 600 en texto, 700 en etiquetas y botones, 800 en cifras y títulos de bloque.
-- **Chakra Petch** 700 solo en `.sec-titulo` y `.page-title`.
+- **Familjen Grotesk** para todo, también las cifras.
 - Cifras grandes con `letter-spacing: -.035em`. Texto largo con `text-wrap: pretty`.
 - Tamaño mínimo en el teléfono: 12 px para notas, 14 px para texto que se lee, 44 px de alto para todo lo que se toca.
 
@@ -45,7 +44,7 @@ El color del título y de la esfera sigue el estado del mes (`--titulo` en `titu
 ## 5. Movimiento
 
 - Curvas: `--ease-out` para entrar y salir, `--ease-spring` solo para algo que se suelta (la hoja de Inicio).
-- Duraciones: 150 a 250 ms en respuestas al toque, 300 ms en cambios de pantalla (`transiciones.css`), 450 a 500 ms en la hoja.
+- Duraciones: 150 a 250 ms en respuestas al toque, 0,18 s en cambios de pantalla (`@view-transition` en `fintora-2c.css`), 450 a 500 ms en la hoja.
 - La esfera es lo único que se mueve sin que la toquen: respira quieta, late más rápido al grabar, gira más rápido al pensar y pulsa al hablar.
 - Todo movimiento se apaga con `prefers-reduced-motion`.
 

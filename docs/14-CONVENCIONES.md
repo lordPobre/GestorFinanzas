@@ -22,8 +22,8 @@
 
 - `<script>` siempre con `nonce="{{ csp_nonce }}"` y desde un archivo en `static/js/pantallas/`. Nada de JavaScript en línea ni de `onclick=`.
 - Nada de recursos de terceros dentro de la app (fuentes, CDN, analítica). Si hace falta una librería, se copia a `static/vendor/` con su licencia. La medición de las páginas públicas pasa por `marketing.py` y su variable de entorno.
-- Colores y medidas con los tokens de `finapp.css`. Los estilos nuevos van en la sección de su pantalla (`docs/ESTILOS.md`) o en una hoja propia cargada después de `tema-vidrio.css`.
-- No se tocan las reglas de la franja de la barra de estado en `tema-vidrio.css` (ver [08](08-FRONTEND.md)).
+- Colores y medidas con los tokens de `fintora-2c.css`. Los estilos nuevos van en la hoja `*-2c.css` de su pantalla, dentro de `@layer app`.
+- No se tocan las reglas de la franja de la barra de estado en `franja-2c.css` (ver [08](08-FRONTEND.md)).
 - Cada lote que cambia CSS o JS sube la versión de `sw.js`.
 - Texto que viene del usuario, de una cartola o de la IA: autoescape en la plantilla y `textContent` en JavaScript. Nunca `|safe` ni `innerHTML` con datos.
 - Todo control táctil de 44 px como mínimo. Respetar `prefers-reduced-motion`.

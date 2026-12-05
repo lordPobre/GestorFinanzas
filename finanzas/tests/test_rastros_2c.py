@@ -31,7 +31,7 @@ class RastrosOscurosTests(SimpleTestCase):
                 self.assertIn('html.f2c ' + clase + ' {', hoja)
         self.assertNotIn('FinApp', leer('js', 'pantallas', 'codigos-respaldo.js'))
         self.assertNotIn('finapp-', leer('js', 'pantallas', 'codigos-respaldo.js'))
-        self.assertNotIn('FinApp', (PLANTILLAS / 'codigos_respaldo.html').read_text('utf-8'))
+        self.assertNotIn('FinApp', (PLANTILLAS / 'codigos_respaldo_2c.html').read_text('utf-8'))
 
     def test_saldo_futuro_sin_colores_del_tema_oscuro(self):
         hoja = leer('css', 'saldo-futuro.css')

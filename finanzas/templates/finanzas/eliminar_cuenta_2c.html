@@ -1,0 +1,60 @@
+{% extends 'finanzas/base_2c.html' %}
+{% block title %}Eliminar mi cuenta · Fintora{% endblock %}
+{% block pestanas %}{% endblock %}
+
+{% block content %}
+<div class="fo2c">
+  <section class="fo2c-hoja">
+    <div class="modal-head">
+      <div class="modal-titulo">
+        <span class="modal-icon"><i class="fas fa-trash-can"></i></span>
+        <div>
+          <h1 class="modal-title">Eliminar mi cuenta</h1>
+        </div>
+      </div>
+      <a href="{% url 'perfil' %}#seguridad" class="modal-close" aria-label="Volver"><i class="fas fa-xmark"></i></a>
+    </div>
+    <div class="seg2c-cuerpo">
+      <div class="f2c-aviso rojo">
+        <span class="f2c-aviso-icono"><i class="fas fa-triangle-exclamation"></i></span>
+        <span class="f2c-txt"><b>Esto no se puede deshacer</b><span>Al eliminar la cuenta se borra todo de inmediato y para siempre. No hay copia que puedas pedirnos después.</span></span>
+      </div>
+
+      <div class="seg2c-dia">
+        <div class="f2c-grupo-titulo">Se va a borrar</div>
+        <div class="f2c-lista">
+          <div class="f2c-fila"><span class="f2c-txt"><b>Movimientos</b></span><span class="f2c-valor">{{ resumen.movimientos }}</span></div>
+          <div class="f2c-fila"><span class="f2c-txt"><b>Compras en cuotas</b></span><span class="f2c-valor">{{ resumen.cuotas }}</span></div>
+          <div class="f2c-fila"><span class="f2c-txt"><b>Personas que te deben</b></span><span class="f2c-valor">{{ resumen.personas }}</span></div>
+          <div class="f2c-fila"><span class="f2c-txt"><b>Metas de ahorro</b></span><span class="f2c-valor">{{ resumen.metas }}</span></div>
+          <div class="f2c-fila"><span class="f2c-txt"><b>Suscripciones</b></span><span class="f2c-valor">{{ resumen.suscripciones }}</span></div>
+        </div>
+      </div>
+      <p class="seg2c-nota">Tu perfil, tu foto, tus categorías propias, tu presupuesto y la verificación en dos pasos se van con la cuenta.</p>
+
+      <div class="f2c-aviso azul">
+        <span class="f2c-aviso-icono"><i class="fas fa-download"></i></span>
+        <div class="f2c-txt">
+          <b>Antes de irte, llévate tus datos</b>
+          <span>Un archivo con todo lo que la app guarda de ti. Después de eliminar la cuenta ya no se puede generar.</span>
+          <div class="seg2c-acciones"><a href="{% url 'mis_datos' %}" class="f2c-btn borde chico">Descargar mis datos</a></div>
+        </div>
+      </div>
+
+      <form method="post" class="c2c-form">
+        {% csrf_token %}
+        <label class="c2c-campo" for="confirmacion"><span>Escribe ELIMINAR para confirmar</span><input type="text" name="confirmacion" id="confirmacion" autocomplete="off" placeholder="ELIMINAR" required></label>
+        {% if tiene_password %}
+        <label class="c2c-campo" for="password"><span>Tu contraseña</span><input type="password" name="password" id="password" autocomplete="current-password" required><small>Se pide otra vez: tener la sesión abierta no basta para borrar tu historial.</small></label>
+        {% else %}
+        <label class="c2c-campo" for="password"><span>Tu nombre de usuario</span><input type="text" name="password" id="password" autocomplete="off" placeholder="{{ request.user.username }}" required><small>Entraste con Google, así que no hay contraseña que comprobar.</small></label>
+        {% endif %}
+        <div class="seg2c-acciones">
+          <button type="submit" class="f2c-btn seg2c-peligro">Eliminar mi cuenta para siempre</button>
+          <a href="{% url 'perfil' %}" class="f2c-btn borde">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
