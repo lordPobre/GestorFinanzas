@@ -8,6 +8,7 @@ from ..dinero import suma
 from ..servicios.mes import nombre_mes_es, resumen_mes
 from ..servicios.mes_elegido import mes_pedido, selector_mes
 from ..servicios.pendientes import pendientes_del_mes
+from ..servicios.total_pagos import total_del_mes
 from .comun import contadores
 
 FILTROS = (
@@ -18,12 +19,6 @@ FILTROS = (
 )
 ICONOS = {'cuota': 'fa-credit-card', 'servicio': 'fa-rotate', 'cuenta': 'fa-file-invoice',
           'gasto': 'fa-receipt', 'debo': 'fa-hand-holding-dollar'}
-DESGLOSE_2C = (
-    ('cuota', 'Cuotas de este mes'),
-    ('servicio', 'Suscripciones'),
-    ('cuenta', 'Cuentas y gastos'),
-    ('debo', 'A personas'),
-)
 
 
 def _filtro_de(tipo):
@@ -99,7 +94,6 @@ def por_pagar(request):
         'n_pagados': len(items) - len(pendientes),
         'arrastradas': arrastradas,
         'arrastrado': arrastrado,
-        'desglose': [{'nombre': n, 'monto': suma(i['monto'] for i in pendientes if i['filtro'] == c)}
-                     for c, n in DESGLOSE_2C if any(i['filtro'] == c for i in pendientes)],
+        'total_mes': total_del_mes(request.user, year, month, items, arrastrado),
     })
     return render(request, 'finanzas/por_pagar_2c.html', contexto)

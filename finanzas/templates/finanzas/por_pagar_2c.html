@@ -89,10 +89,12 @@
       <span class="p2c-monto">{{ falta|money }}</span>
       {% if items %}<div class="p2c-pips" aria-hidden="true">{% for i in items %}<span class="{% if i.pagado %}pagado{% elif i.atrasado %}atrasado{% endif %}"></span>{% endfor %}</div>
       <span class="p2c-nota">{{ n_pagados }} de {{ items|length }} pagados · {{ pagado|money }} de {{ total|money }}</span>{% endif %}
-      {% if desglose or arrastrado %}
-      <div class="p2c-desglose">
-        {% for x in desglose %}<div><span>{{ x.nombre }}</span><b>{{ x.monto|money }}</b></div>{% endfor %}
-        {% if arrastrado %}<div class="rojo"><span>Cuotas de meses anteriores</span><b>{{ arrastrado|money }}</b></div>{% endif %}
+      {% if total_mes.partes %}
+      <div class="p2c-desglose" data-pp-total>
+        <button type="button" class="p2c-total" aria-expanded="false" aria-controls="pp-total-partes"><span>Total {% if mes_sel.es_actual %}del mes{% else %}de {{ nombre_mes|lower }}{% endif %}</span><b>{{ total_mes.total|money }}</b><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+        <div class="p2c-desglose-partes" id="pp-total-partes">
+          {% for x in total_mes.partes %}<div{% if x.rojo %} class="rojo"{% endif %} data-pp-parte="{{ x.clave }}"><span>{{ x.nombre }}</span><b>{{ x.monto|money }}</b></div>{% endfor %}
+        </div>
       </div>
       {% endif %}
       {% if arrastrado %}<p class="p2c-aviso">Las cuotas de meses anteriores ya están descontadas de lo que puedes gastar.</p>{% endif %}
